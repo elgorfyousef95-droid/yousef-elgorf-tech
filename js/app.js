@@ -14,7 +14,7 @@ function authView(mode="login"){
 }
 async function ensureProfile(u,name,username){user=u;const {data,error}=await db.from("profiles").select("*").eq("id",u.id).maybeSingle();if(error)throw error;if(!data){const {error:e}=await db.from("profiles").upsert({id:u.id,display_name:name||u.user_metadata?.display_name||"متعلم جديد",username:username||u.user_metadata?.username||null,locale:"ar",bio:"",role:"student",xp:0,level:1},{onConflict:"id"});if(e)throw e}const {data:p,error:pe}=await db.from("profiles").select("*").eq("id",u.id).single();if(pe)throw pe;profile=p}
 async function loadData(){const jobs=await Promise.all([db.from("academies").select("*").eq("status","published").order("sort_order"),db.from("courses").select("*").eq("status","published").order("created_at",{ascending:false}),db.from("exams").select("*").eq("status","published").order("created_at",{ascending:false}),db.from("labs").select("*").eq("status","published").order("created_at",{ascending:false})]);cache.academies=jobs[0].data||[];cache.courses=jobs[1].data||[];cache.exams=jobs[2].data||[];cache.labs=jobs[3].data||[]}
-async function enterApp(){await ensureProfile(user|| (await db.auth.getUser()).data.user);await loadData();splash?.remove();render()}
+async function enterApp(){const currentUser=user||(await db.auth.getUser()).data.user;await Promise.all([ensureProfile(currentUser),loadData(),introFinished]);splash?.remove();render()}
 function pageHead(){const [t,d]=routeDetails();return [t,d]}
 async function render(){if(!user){authView();return}const route=currentRoute(),[title,desc]=pageHead();let body="";
  try{switch(route){

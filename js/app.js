@@ -2,9 +2,9 @@ import { db, SUPABASE_FUNCTIONS_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase
 import { currentRoute, navigate, routeDetails } from "./router.js";
 import * as Pages from "./pages.js";
 const $=s=>document.querySelector(s), view=$("#view"), splash=$("#splash"), splashStartedAt=Date.now();
-const introFinished=new Promise(resolve=>setTimeout(resolve,7000));
+const introFinished=new Promise(resolve=>setTimeout(resolve,5000));
 const splashClock=setInterval(()=>{
- const left=Math.max(0,7-Math.floor((Date.now()-splashStartedAt)/1000));
+ const left=Math.max(0,Math.ceil((5000-(Date.now()-splashStartedAt))/1000));
  const counter=document.querySelector("#splash-count");
  if(counter)counter.textContent=String(left).padStart(2,"0");
  if(left===0)clearInterval(splashClock);

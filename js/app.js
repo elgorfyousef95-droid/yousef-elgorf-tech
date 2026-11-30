@@ -139,7 +139,8 @@ async function render(){
    case"labs":body=Pages.labsPage(cache.labs);break;
    case"exams":body=Pages.examsPage(cache.exams);break;
    case"profile":body=Pages.profilePage(user,profile);break;
-   case"subscriptions":body=Pages.subscriptionsPage(cache.plans,cache.subscriptions);break;\n   case"admin":body=profile?.role==="admin"?Pages.adminPage(cache.plans):Pages.lockedPage("admin",99);break;
+   case"subscriptions":body=Pages.subscriptionsPage(cache.plans,cache.subscriptions);break;
+   case"admin":body=profile?.role==="admin"?Pages.adminPage(cache.plans):Pages.lockedPage("admin",99);break;
    case"settings":case"library":body=Pages.genericPage(route);break;
    case"leaderboard":{const {data}=await db.from("profiles").select("id,display_name,avatar_url,xp,level").order("xp",{ascending:false}).limit(25);body=Pages.leaderboardPage(data||[]);break}
    case"notifications":{const {data}=await db.from("notifications").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).limit(40);body=Pages.notificationsPage(data||[]);break}

@@ -9,7 +9,7 @@ const splashClock=setInterval(()=>{
  if(counter)counter.textContent=String(left).padStart(2,"0");
  if(left===0)clearInterval(splashClock);
 },100);
-let user=null,profile=null,cache={courses:[],academies:[],exams:[],labs:[],plans:[],subscriptions:[],activeSubscription:null,accessLevel:0},examTimer=null;
+let user=null,profile=null,cache={courses:[],academies:[],levels:[],lessons:[],exams:[],labs:[],completed:0},examTimer=null;
 const toast=msg=>{const el=document.createElement("div");el.className="toast";el.textContent=msg;$("#toast-root").append(el);setTimeout(()=>el.remove(),3600)};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function authView(mode="login",stage="form",phoneValue=""){
@@ -108,48 +108,41 @@ async function uploadAvatar(file){await uploadProfileImage(file,"avatar_url","pr
 async function ensureProfile(u,name,username,extra={}){user=u;const {data,error}=await db.from("profiles").select("*").eq("id",u.id).maybeSingle();if(error)throw error;const details={...extra};delete details.phone;delete details.phone_e164;if(!data){const {error:e}=await db.from("profiles").upsert({id:u.id,display_name:name||u.user_metadata?.display_name||"متعلم جديد",username:username||u.user_metadata?.username||null,governorate:details.governorate||u.user_metadata?.governorate||null,learning_goal:details.learning_goal||u.user_metadata?.learning_goal||null,learning_track:details.learning_track||u.user_metadata?.learning_track||null,learning_level:details.learning_level||u.user_metadata?.learning_level||null,locale:"ar" ,bio:""},{onConflict:"id"});if(e)throw e}else if(Object.keys(details).length){const {error:e}=await db.from("profiles").update({...details,updated_at:new Date().toISOString()}).eq("id",u.id);if(e)throw e}const {data:p,error:pe}=await db.from("profiles").select("*").eq("id",u.id).single();if(pe)throw pe;profile=p}
 async function loadData(){
  const jobs=await Promise.all([
-  db.from("academies").select("*").eq("status","published").order("sort_order"),
-  db.from("courses").select("*").eq("status","published").order("created_at",{ascending:false}),
-  db.from("exams").select("*").eq("status","published").order("created_at",{ascending:false}),
-  db.from("labs").select("*").eq("status","published").order("created_at",{ascending:false}),
-  db.from("subscription_plans").select("*").eq("active",true).order("access_level"),
-  db.from("user_subscriptions").select("*").eq("user_id",user.id).order("ends_at",{ascending:false})
+  db.from("academies").select("*").order("sort_order"),
+  db.from("academy_levels").select("*").order("level_number"),
+  db.from("courses").select("*").order("created_at",{ascending:false}),
+  db.from("lessons").select("id,status"),
+  db.from("lesson_progress").select("id,completed").eq("user_id",user.id),
+  db.from("exams").select("*").order("created_at",{ascending:false}),
+  db.from("labs").select("*").order("created_at",{ascending:false})
  ]);
- cache.academies=jobs[0].data||[];cache.courses=jobs[1].data||[];cache.exams=jobs[2].data||[];cache.labs=jobs[3].data||[];
- cache.plans=jobs[4].data||[];cache.subscriptions=jobs[5].data||[];
- const now=Date.now();
- cache.activeSubscription=cache.subscriptions.filter(s=>new Date(s.starts_at).getTime()<=now&&new Date(s.ends_at).getTime()>now).sort((a,b)=>new Date(b.ends_at)-new Date(a.ends_at))[0]||null;
- const activePlan=cache.plans.find(p=>p.slug===cache.activeSubscription?.plan_name)||null;
- cache.accessLevel=activePlan?.access_level||0;
- if(profile)profile.active_plan_name=activePlan?.name_ar||null;
+ cache.academies=jobs[0].data||[];cache.levels=jobs[1].data||[];cache.courses=jobs[2].data||[];
+ cache.lessons=jobs[3].data||[];cache.completed=(jobs[4].data||[]).filter(x=>x.completed).length;
+ cache.exams=jobs[5].data||[];cache.labs=jobs[6].data||[];
 }
 async function enterApp(){const currentUser=user||(await db.auth.getUser()).data.user;if(!currentUser)throw new Error("مفيش جلسة دخول نشطة.");user=currentUser;await ensureProfile(currentUser);await loadData();splash?.remove();render()}
 function pageHead(){const [t,d]=routeDetails();return [t,d]}
 async function render(){
  if(!user){authView();return}
  const route=currentRoute();let body="";
- const required={academies:1,courses:1,library:2,labs:3,exams:2,challenges:4,leaderboard:1,certificates:1,messages:2};
  try{
-  if(required[route]&&cache.accessLevel<required[route]){
-   body=Pages.lockedPage(route,required[route]);
-  }else switch(route){
-   case"home":body=Pages.homePage(profile,{courses:cache.courses.length,exams:cache.exams.length,labs:cache.labs.length},cache.activeSubscription?{plan:cache.plans.find(p=>p.slug===cache.activeSubscription.plan_name),ends_at:cache.activeSubscription.ends_at}:null);break;
-   case"academies":body=Pages.academiesPage(cache.academies);break;
-   case"courses":body=Pages.coursesPage(cache.courses);break;
-   case"labs":body=Pages.labsPage(cache.labs);break;
-   case"exams":body=Pages.examsPage(cache.exams);break;
+  switch(route){
+   case"home":body=Pages.homePage(profile,{academies:cache.academies.filter(x=>x.status==="published"),levels:cache.levels,courses:cache.courses.filter(x=>x.status==="published"),lessons:cache.lessons.filter(x=>x.status==="published").length,completed:cache.completed});break;
+   case"academies":body=Pages.academiesPage(cache.academies.filter(x=>x.status==="published"));break;
+   case"courses":body=Pages.coursesPage(cache.courses.filter(x=>x.status==="published"));break;
+   case"labs":body=Pages.labsPage(cache.labs.filter(x=>x.status==="published"));break;
+   case"exams":body=Pages.examsPage(cache.exams.filter(x=>x.status==="published"));break;
    case"profile":body=Pages.profilePage(user,profile);break;
-   case"subscriptions":body=Pages.subscriptionsPage(cache.plans,cache.subscriptions);break;
-   case"admin":body=profile?.role==="admin"?Pages.adminPage(cache.plans):Pages.lockedPage("admin",99);break;
+   case"admin":body=profile?.role==="admin"?Pages.adminPage(cache.academies,cache.levels,cache.courses,cache.exams):Pages.lockedPage("admin",99);break;
    case"settings":case"library":body=Pages.genericPage(route);break;
    case"leaderboard":{const {data}=await db.from("profiles").select("id,display_name,avatar_url,xp,level").order("xp",{ascending:false}).limit(25);body=Pages.leaderboardPage(data||[]);break}
    case"notifications":{const {data}=await db.from("notifications").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).limit(40);body=Pages.notificationsPage(data||[]);break}
    case"certificates":{const {data}=await db.from("certificates").select("*").eq("user_id",user.id).order("issued_at",{ascending:false});body=Pages.certificatesPage(data||[]);break}
    case"challenges":{const [{data:competitions},{data:entries}]=await Promise.all([db.from("competitions").select("*").eq("status","published").order("starts_at"),db.from("competition_entries").select("competition_id").eq("user_id",user.id)]);body=Pages.challengesPage(competitions||[],(entries||[]).map(x=>x.competition_id));break}
    case"messages":body=await messagesBody();break;
-   default:body=Pages.homePage(profile,{courses:cache.courses.length,exams:cache.exams.length,labs:cache.labs.length},cache.activeSubscription?{plan:cache.plans.find(p=>p.slug===cache.activeSubscription.plan_name)}:null)
+   default:body=Pages.homePage(profile,{academies:cache.academies.filter(x=>x.status==="published"),levels:cache.levels,courses:cache.courses.filter(x=>x.status==="published"),lessons:cache.lessons.length,completed:cache.completed});
   }
- }catch(e){body=`<div class="empty-state"><strong>تعذر تحميل الصفحة</strong>${esc(e.message)}</div>`}
+ }catch(e){body='<div class="empty-state"><strong>تعذر تحميل الصفحة</strong>'+esc(e.message)+'</div>'}
  const {count}=await db.from("notifications").select("id",{count:"exact",head:true}).eq("user_id",user.id).is("read_at",null);
  view.hidden=false;view.innerHTML=Pages.shell(user,profile,route,body,count||0);bindPage(route)
 }
@@ -189,28 +182,47 @@ function bindPage(route){
  };
 }
 if(route==="admin"&&profile?.role==="admin"){
- const form=$("#admin-code-form");
- if(form)form.onsubmit=async e=>{
-  e.preventDefault();const fd=new FormData(form),button=form.querySelector("button");
-  button.disabled=true;button.textContent="جارٍ إنشاء الكود...";
-  try{
-   const result=await callFunction("admin-subscriptions",{action:"create_code",plan_name:fd.get("plan_name"),duration_days:Number(fd.get("duration_days")),max_uses:Number(fd.get("max_uses"))});
-   const box=$("#admin-code-result");box.hidden=false;box.innerHTML='<div class="generated-code-label">الكود الجديد — انسخه واحفظه الآن</div><strong class="generated-code-value">'+esc(result.code)+'</strong><p>'+esc(result.plan_name)+' · '+result.duration_days+' يوم · '+result.max_uses+' استخدام</p><button type="button" class="btn btn-secondary" id="copy-generated-code">نسخ الكود</button>';
-   $("#copy-generated-code").onclick=async()=>{try{await navigator.clipboard.writeText(result.code);toast("تم نسخ الكود")}catch{toast("حدد الكود وانسخه يدويًا")}};
-   toast(result.message||"تم إنشاء الكود");
-  }catch(err){toast(err.message)}
-  finally{button.disabled=false;button.textContent="إنشاء كود رقمي من 8 أرقام"}
+ const uploadMedia=async(file,folder)=>{
+  if(!file)return null;
+  if(file.size>10*1024*1024)throw new Error("الصورة أكبر من 10 ميجابايت.");
+  const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+  const path=folder+"/"+user.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
+  const {error}=await db.storage.from("academy-media").upload(path,file,{upsert:true,contentType:file.type});
+  if(error)throw error;
+  return db.storage.from("academy-media").getPublicUrl(path).data.publicUrl;
  };
-}
-if(route==="subscriptions"){
- const form=$("#redeem-code-form");
- if(form)form.onsubmit=async e=>{
-  e.preventDefault();const button=form.querySelector("button"),code=new FormData(form).get("code");
-  button.disabled=true;button.textContent="جارٍ التحقق...";
-  try{const result=await callFunction("redeem-subscription",{code});toast(result.message||"تم تفعيل الاشتراك");form.reset();await ensureProfile(user);await loadData();render()}
-  catch(err){toast(err.message)}
-  finally{button.disabled=false;button.textContent="تفعيل الكود"}
+ const bindCreate=async(id,build,success)=>{
+  const form=$("#"+id);if(!form)return;
+  form.onsubmit=async e=>{
+   e.preventDefault();const fd=new FormData(form),button=form.querySelector("button[type=submit],button");
+   if(button){button.disabled=true;button.textContent="جارٍ الحفظ..."}
+   try{const row=await build(fd);const {error}=await db.from(row.table).insert(row.data);if(error)throw error;toast(success);await loadData();render()}
+   catch(err){toast(err.message||"تعذر الحفظ")}
+   finally{if(button){button.disabled=false;button.textContent=button.dataset.label||"حفظ"}}
+  };
  };
+ bindCreate("level-create-form",async fd=>{
+  const cover=await uploadMedia(fd.get("cover"),"levels")||String(fd.get("cover_url")||"").trim()||null;
+  return {table:"academy_levels",data:{academy_id:fd.get("academy_id"),level_number:Number(fd.get("level_number")),title_ar:String(fd.get("title_ar")||"").trim(),description_ar:String(fd.get("description_ar")||""),cover_url:cover,status:fd.get("status"),sort_order:Number(fd.get("level_number"))}};
+ },"تم حفظ المستوى");
+ bindCreate("course-create-form",async fd=>{
+  const parent=cache.levels.find(x=>x.id===fd.get("level_id"));if(!parent)throw new Error("اختار مستوى صحيحًا.");
+  const cover=await uploadMedia(fd.get("cover"),"courses")||null;
+  const title=String(fd.get("title_ar")||"").trim();
+  return {table:"courses",data:{academy_id:parent.academy_id,level_id:parent.id,slug:"course-"+Date.now(),title_ar:title,title_en:title,description_ar:String(fd.get("description_ar")||""),description_en:"",cover_url:cover,difficulty:fd.get("difficulty"),estimated_minutes:Number(fd.get("estimated_minutes")||60),status:fd.get("status"),required_level:1}};
+ },"تم حفظ الوحدة التعليمية");
+ bindCreate("lesson-create-form",async fd=>{
+  const title=String(fd.get("title_ar")||"").trim();
+  return {table:"lessons",data:{course_id:fd.get("course_id"),title_ar:title,title_en:title,body_ar:String(fd.get("body_ar")||""),body_en:"",video_url:String(fd.get("video_url")||"").trim()||null,duration_seconds:Number(fd.get("duration_seconds")||0),status:fd.get("status"),sort_order:0,required_level:1}};
+ },"تم حفظ الدرس");
+ bindCreate("exam-create-form",async fd=>{
+  const title=String(fd.get("title_ar")||"").trim();
+  return {table:"exams",data:{course_id:fd.get("course_id")||null,title_ar:title,title_en:title,description_ar:String(fd.get("description_ar")||""),description_en:"",duration_minutes:Number(fd.get("duration_minutes")||30),pass_percent:Number(fd.get("pass_percent")||60),status:fd.get("status"),required_level:1}};
+ },"تم حفظ الامتحان");
+ bindCreate("question-create-form",async fd=>{
+  const options=["a","b","c","d"].map(k=>({value:k.toUpperCase(),label:String(fd.get(k)||"")}));
+  return {table:"exam_questions",data:{exam_id:fd.get("exam_id"),question_ar:String(fd.get("question_ar")||""),question_en:"",options,answer_key:fd.get("answer_key"),explanation_ar:String(fd.get("explanation_ar")||""),explanation_en:"",points:1,sort_order:0}};
+ },"تمت إضافة السؤال لبنك الامتحان");
 }
  if(route==="notifications")document.querySelectorAll("[data-read-notification]").forEach(b=>b.onclick=async()=>{const {error}=await db.from("notifications").update({read_at:new Date().toISOString()}).eq("id",b.dataset.readNotification).eq("user_id",user.id);if(error)toast(error.message);else render()});
  if(route==="challenges")document.querySelectorAll("[data-join-competition]").forEach(b=>b.onclick=async()=>{const {error}=await db.from("competition_entries").insert({competition_id:b.dataset.joinCompetition,user_id:user.id,score:0});if(error)toast(error.message);else{toast("تم تسجيل اشتراكك في التحدي");render()}});

@@ -201,6 +201,20 @@ if(route==="admin"&&profile?.role==="admin"){
    finally{if(button){button.disabled=false;button.textContent=button.dataset.label||"حفظ"}}
   };
  };
+ const academyForm=$("#academy-create-form");
+ if(academyForm)academyForm.onsubmit=async e=>{
+  e.preventDefault();const fd=new FormData(academyForm),button=academyForm.querySelector("button");
+  button.disabled=true;button.textContent="جارٍ إنشاء الأكاديمية والمستويات...";
+  try{
+   const cover=await uploadMedia(fd.get("cover"),"academies")||String(fd.get("cover_url")||"").trim()||null;
+   const title=String(fd.get("title_ar")||"").trim();
+   const {error}=await db.from("academies").insert({slug:"academy-"+Date.now(),title_ar:title,title_en:title,description_ar:String(fd.get("description_ar")||""),description_en:"",cover_url:cover,sort_order:cache.academies.length+1,status:fd.get("status"),required_level:1});
+   if(error)throw error;
+   toast("تم إنشاء الأكاديمية وتجهيز 100 مستوى كمسودات");
+   await loadData();render();
+  }catch(err){toast(err.message||"تعذر إنشاء الأكاديمية")}
+  finally{button.disabled=false;button.textContent="إنشاء الأكاديمية + 100 مستوى"}
+ };
  bindCreate("level-create-form",async fd=>{
   const cover=await uploadMedia(fd.get("cover"),"levels")||String(fd.get("cover_url")||"").trim()||null;
   return {table:"academy_levels",data:{academy_id:fd.get("academy_id"),level_number:Number(fd.get("level_number")),title_ar:String(fd.get("title_ar")||"").trim(),description_ar:String(fd.get("description_ar")||""),cover_url:cover,status:fd.get("status"),sort_order:Number(fd.get("level_number"))}};

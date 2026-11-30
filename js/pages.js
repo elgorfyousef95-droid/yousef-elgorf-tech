@@ -64,7 +64,7 @@ export function levelPage(level,units=[],allLevels=[],progress=[],lessons=[]){
  const previousCourses=previous?(window.__academyCourses||[]).filter(x=>x.level_id===previous.id):[];
  const previousLessons=(window.__academyLessons||[]).filter(x=>previousCourses.some(c=>c.id===x.course_id)&&x.status==="published");
  const previousDone=previousLessons.length>0&&previousLessons.every(x=>completed.has(x.id));
- const unlocked=level?.level_number===1||previousDone;
+ const unlocked=level?._locked!==true&&(level?.level_number===1||previousDone);
  const cover=level?.cover_url||images[((level?.level_number||1)-1)%images.length];
  return head("المستوى "+(level?.level_number||""),level?.description_ar||"مسارك العملي داخل هذا المستوى.")+
  '<section class="neo-level-hero" style="--level-hero:url(&quot;'+esc(cover)+'&quot;)"><div><small>PROGRAMMING ACADEMY · LEVEL '+String(level?.level_number||1).padStart(2,"0")+'</small><h1>'+esc(level?.title_ar||"المستوى")+'</h1><p>'+esc(level?.description_ar||"ابدأ خطوة بخطوة، وطبّق كل مفهوم قبل الانتقال لما بعده.")+'</p><div class="neo-level-progress"><span style="width:'+Math.round(levelLessons.length?done/levelLessons.length*100:0)+'%"></span></div><b>'+done+' من '+levelLessons.length+' درس مكتمل</b></div></section>'+

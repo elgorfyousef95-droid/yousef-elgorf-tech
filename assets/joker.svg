@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000">
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#080b18"/><stop offset=".52" stop-color="#24152b"/><stop offset="1" stop-color="#071a20"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#b72b58" stop-opacity=".5"/><stop offset="1" stop-color="#b72b58" stop-opacity="0"/></radialGradient>
+ <linearGradient id="coat" x2="1" y2="1"><stop stop-color="#283d36"/><stop offset="1" stop-color="#101c23"/></linearGradient>
+ <linearGradient id="face" x2="0" y2="1"><stop stop-color="#f0e8d8"/><stop offset="1" stop-color="#9ba9a0"/></linearGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="45"/></filter>
+</defs>
+<rect width="1600" height="1000" fill="url(#bg)"/><ellipse cx="1100" cy="420" rx="500" ry="500" fill="url(#glow)" filter="url(#blur)"/>
+<path d="M0 780 Q300 620 550 800 T1100 760 T1600 790 V1000 H0Z" fill="#070b15"/>
+<g opacity=".18" stroke="#d5b76a" fill="none"><path d="M0 100H1600M0 200H1600M0 300H1600M0 400H1600M0 500H1600M0 600H1600M0 700H1600"/><path d="M200 0V1000M400 0V1000M600 0V1000M800 0V1000M1000 0V1000M1200 0V1000M1400 0V1000"/></g>
+<g transform="translate(940 90)">
+ <path d="M180 210 Q65 60 145 15 Q205 65 250 135 Q260 -10 340 0 Q380 65 335 165 Q455 35 500 115 Q510 190 405 255 L440 400 L100 405Z" fill="#4c9b62"/>
+ <path d="M160 250 Q100 140 45 190 Q85 265 160 310 Q95 335 130 405 L425 405 Q450 320 395 270 Q480 250 480 190 Q410 160 365 235Z" fill="url(#face)"/>
+ <path d="M150 260 Q220 220 270 260 Q320 220 395 260 L365 310 Q320 280 275 315 Q220 280 175 315Z" fill="#28233b"/>
+ <path d="M190 275 Q220 260 245 280 M315 280 Q350 255 375 275" fill="none" stroke="#111a25" stroke-width="18" stroke-linecap="round"/>
+ <path d="M270 300 L250 365 L290 370" fill="none" stroke="#6f7670" stroke-width="13" stroke-linecap="round"/>
+ <path d="M185 390 Q270 435 375 385 Q330 500 235 455Z" fill="#7b233e"/>
+ <path d="M195 393 Q280 420 365 391" fill="none" stroke="#f2e8d8" stroke-width="10"/>
+ <path d="M95 420 Q-10 550 35 900 L510 900 Q530 580 410 420 Q280 510 95 420Z" fill="url(#coat)" stroke="#d5b76a" stroke-opacity=".45" stroke-width="5"/>
+ <path d="M250 480 L310 480 L345 900 L210 900Z" fill="#c9a95d" opacity=".85"/>
+ <path d="M120 560 L250 700 L175 760 L75 625 M410 550 L305 700 L380 760 L480 625" fill="none" stroke="#4d8061" stroke-width="32"/>
+</g>
+<text x="90" y="860" font-family="Arial,sans-serif" font-size="30" letter-spacing="14" fill="#d5b76a" opacity=".8">THE JOKER / THE MIND BEHIND THE CODE</text>
+</svg>

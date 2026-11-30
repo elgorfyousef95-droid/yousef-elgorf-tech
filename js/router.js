@@ -13,6 +13,6 @@ export const pageMap = {
  profile:["ملفي الشخصي","بياناتك ومستواك وإنجازاتك"],
  settings:["الإعدادات","تحكم في تجربتك وخصوصيتك"]
 };
-export function currentRoute(){return location.hash.replace(/^#\/?/,"").split("/")[0]||"home"}
+export function currentRoute(){return location.hash.replace(/^#\/?/,"").split(/[/?]/)[0]||"home"}
 export function navigate(page){location.hash="/"+(pageMap[page]?page:"home")}
 export function routeDetails(){return pageMap[currentRoute()]||pageMap.home}

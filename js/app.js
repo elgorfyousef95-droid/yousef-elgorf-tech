@@ -112,12 +112,12 @@ async function loadData(){
   db.from("academy_levels").select("*").order("level_number"),
   db.from("courses").select("*").order("created_at",{ascending:false}),
   db.from("lessons").select("id,status"),
-  db.from("lesson_progress").select("id,completed").eq("user_id",user.id),
+  db.from("lesson_progress").select("id,lesson_id,completed").eq("user_id",user.id),
   db.from("exams").select("*").order("created_at",{ascending:false}),
   db.from("labs").select("*").order("created_at",{ascending:false})
  ]);
  cache.academies=jobs[0].data||[];cache.levels=jobs[1].data||[];cache.courses=jobs[2].data||[];
- cache.lessons=jobs[3].data||[];cache.completed=(jobs[4].data||[]).filter(x=>x.completed).length;
+ cache.lessons=jobs[3].data||[];cache.progress=jobs[4].data||[];cache.completed=cache.progress.filter(x=>x.completed).length;
  cache.exams=jobs[5].data||[];cache.labs=jobs[6].data||[];
 }
 async function enterApp(){const currentUser=user||(await db.auth.getUser()).data.user;if(!currentUser)throw new Error("مفيش جلسة دخول نشطة.");user=currentUser;await ensureProfile(currentUser);await loadData();splash?.remove();render()}
@@ -128,7 +128,29 @@ async function render(){
  try{
   switch(route){
    case"home":body=Pages.homePage(profile,{academies:cache.academies.filter(x=>x.status==="published"),levels:cache.levels,courses:cache.courses.filter(x=>x.status==="published"),lessons:cache.lessons.filter(x=>x.status==="published").length,completed:cache.completed});break;
-   case"academies":body=Pages.academiesPage(cache.academies.filter(x=>x.status==="published"),cache.levels);break;
+   case"academies":{
+    const publishedCourses=cache.courses.filter(x=>x.status==="published");
+    const {data:allLessons}=await db.from("lessons").select("id,course_id,status");
+    const lessonRows=allLessons||[];
+    const courseMap={};cache.levels.forEach(l=>courseMap[l.id]=publishedCourses.filter(c=>c.level_id===l.id).flatMap(c=>lessonRows.filter(x=>x.course_id===c.id).map(x=>x.id)));
+    window.__academyLessonMap=courseMap;
+    body=Pages.academiesPage(cache.academies.filter(x=>x.status==="published"),cache.levels,cache.courses,cache.progress||[]);break;
+   }
+   case"level":{
+    const levelId=new URLSearchParams(location.hash.split("?")[1]||"").get("id");
+    const selected=cache.levels.find(x=>x.id===levelId);
+    if(!selected){body=Pages.lockedPage();break}
+    const units=cache.courses.filter(x=>x.level_id===selected.id);
+    const [{data:lessonRows},{data:allPublishedCourses}]=await Promise.all([db.from("lessons").select("id,course_id,status").eq("status","published"),db.from("courses").select("id,level_id,status")]);
+    window.__academyLessons=lessonRows||[];window.__academyCourses=allPublishedCourses||[];
+    const previous=cache.levels.find(x=>x.academy_id===selected.academy_id&&x.level_number===selected.level_number-1);
+    const prevCourses=(allPublishedCourses||[]).filter(x=>x.level_id===previous?.id);
+    const prevLessons=(lessonRows||[]).filter(x=>prevCourses.some(c=>c.id===x.course_id));
+    const done=new Set((cache.progress||[]).filter(x=>x.completed).map(x=>x.lesson_id));
+    const prevComplete=selected.level_number===1||(prevLessons.length>0&&prevLessons.every(x=>done.has(x.id)));
+    body=Pages.levelPage(prevComplete?selected:{...selected,_locked:true},units,cache.levels,cache.progress||[],lessonRows||[]);
+    break;
+   }
    case"courses":{const levelId=new URLSearchParams(location.hash.split("?")[1]||"").get("level");const selectedLevel=cache.levels.find(x=>x.id===levelId)||null;const rows=cache.courses.filter(x=>x.status==="published"&&(!levelId||x.level_id===levelId));body=Pages.coursesPage(rows,selectedLevel);break;}
    case"labs":body=Pages.labsPage(cache.labs.filter(x=>x.status==="published"));break;
    case"exams":body=Pages.examsPage(cache.exams.filter(x=>x.status==="published"));break;

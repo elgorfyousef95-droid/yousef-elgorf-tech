@@ -131,3 +131,53 @@
 .home-quick-panel>a b{color:#e5c979}
 @media(max-width:900px){.auth-screen{grid-template-columns:1fr}.auth-art{min-height:38svh}.auth-form-wrap{min-height:62svh}.home-welcome{grid-template-columns:1fr;min-height:auto}.home-welcome-side{grid-template-columns:auto minmax(180px,260px);justify-content:start}.home-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.splash{background-position:64% center;padding:22px}.splash:after{background:linear-gradient(90deg,#03050ceF 0%,#03050c99 60%,#03050c33 100%),linear-gradient(0deg,#03050caa,transparent 50%)}.splash-copy{margin:0}.splash-copy h1{font-size:clamp(48px,15vw,68px)}.splash-copy p{max-width:290px;line-height:1.9}.splash-bottom{gap:10px}.splash-caption{font-size:8px}.splash-loader{width:60px;height:60px}.splash-credit{right:22px;font-size:8px}.auth-art{min-height:270px;padding:25px}.auth-art h1{font-size:36px}.auth-art p{font-size:13px}.auth-form-wrap{padding:18px;min-height:auto}.auth-card{padding:23px}.home-welcome{padding:24px;gap:26px}.home-welcome-side{grid-template-columns:1fr;justify-items:start}.home-orbit{width:132px;height:132px}.home-orbit strong{font-size:40px}.home-section-heading{align-items:flex-start}.home-feature-grid{grid-template-columns:1fr}.home-feature-card{min-height:185px}.home-bottom-grid{grid-template-columns:1fr}}
+
+/* Refined premium visual system */
+.splash{background-image:url("https://wallpapers.com/images/hd/joker-comic-4k-ultra-hd-j3wrtqpo4uokvcf9.jpg");background-position:72% 42%;background-color:#050711}
+.splash:after{background:linear-gradient(90deg,rgba(3,5,13,.98) 0%,rgba(3,5,13,.88) 28%,rgba(3,5,13,.48) 58%,rgba(3,5,13,.08) 100%),linear-gradient(0deg,rgba(3,5,13,.82),transparent 42%)}
+.splash-grid{opacity:.45;background-size:90px 90px}
+.splash-brand{font-size:13px;letter-spacing:3.5px}
+.splash-copy{max-width:660px;margin-inline-start:0}
+.splash-copy .eyebrow{display:inline-flex;align-items:center;gap:10px;padding:11px 15px;border:1px solid #d9b96855;border-radius:40px;background:#080d1bb8;letter-spacing:2.5px}
+.splash-copy .eyebrow:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold2);box-shadow:0 0 14px var(--gold)}
+.splash-copy h1{font-size:clamp(58px,8vw,112px);line-height:1.12;letter-spacing:-2px;text-shadow:0 12px 50px #000}
+.splash-copy h1 em{color:#e8c978;text-shadow:0 0 34px #d6ad5944}
+.splash-copy p{max-width:440px;line-height:2;color:#d5d9e2}
+.splash-bottom{gap:17px}
+.splash-loader{width:76px;height:76px}
+.splash-loader span{font-size:20px}
+.splash-credit{font-size:8px;letter-spacing:1px;opacity:.7}
+.auth-screen{position:relative;isolation:isolate;grid-template-columns:minmax(0,1.12fr) minmax(390px,.88fr);background:#080d19}
+.auth-screen:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 75% 8%,#c5a75a12,transparent 35%),radial-gradient(ellipse at 8% 85%,#4d79ad18,transparent 38%)}
+.auth-art{min-height:100svh;padding:clamp(32px,5vw,78px);background-image:linear-gradient(0deg,rgba(3,6,14,.94) 0%,rgba(3,6,14,.38) 55%,rgba(3,6,14,.25) 100%),url("https://wallpapers.com/images/hd/joker-comic-4k-ultra-hd-j3wrtqpo4uokvcf9.jpg");background-position:66% center}
+.auth-art:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 40%,#070b15aa);pointer-events:none}
+.auth-art:after{inset:20px;border:1px solid #ffffff26;border-radius:25px;box-shadow:inset 0 0 60px #0004}
+.auth-art .logo{font-size:13px;letter-spacing:2px}
+.auth-art>div:nth-child(2){max-width:650px}
+.auth-art h1{font-size:clamp(42px,5.3vw,76px);line-height:1.24;letter-spacing:-1.4px;text-shadow:0 8px 35px #000}
+.auth-art p{max-width:440px;font-size:15px;line-height:2.1;color:#e0e4ed}
+.auth-art small{letter-spacing:3px;font:600 10px 'Space Grotesk';color:#d6c18d}
+.auth-art.register-art{background-image:linear-gradient(0deg,rgba(3,6,14,.94),rgba(3,6,14,.26)),url("https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=2000&q=90");background-position:center}
+.auth-form-wrap{position:relative;min-height:100svh;padding:clamp(20px,4vw,60px);background:linear-gradient(145deg,#0c1424f5,#0a1020f5);display:grid;place-items:center}
+.auth-card{width:min(100%,440px);padding:clamp(26px,3.3vw,42px);border-radius:25px;border:1px solid #ffffff18;background:linear-gradient(155deg,#142039f5,#0b1424f7);box-shadow:0 32px 100px #0009,0 1px 0 #ffffff12 inset;backdrop-filter:blur(24px)}
+.auth-card:before{content:"";display:block;width:42px;height:3px;border-radius:9px;background:linear-gradient(90deg,#e9d18b,#a57d39);margin-bottom:25px}
+.auth-card .eyebrow{font-size:10px;letter-spacing:2.5px}
+.auth-card h2{font-size:30px;line-height:1.4;margin:8px 0}
+.auth-card>p{line-height:1.9;margin:5px 0 25px}
+.auth-card .field{gap:9px;margin:17px 0}
+.auth-card .field label{font-size:12px;font-weight:700;color:#d5dbea}
+.auth-card .field input{min-height:54px;padding:14px 16px;border-radius:14px;background:#080f1d;border-color:#ffffff1c;transition:border-color .2s,box-shadow .2s}
+.auth-card .field input:focus{border-color:#d9b968;box-shadow:0 0 0 4px #d9b96818}
+.auth-card .btn-primary{min-height:54px;border-radius:14px;background:linear-gradient(115deg,#f0d891,#b48c45);box-shadow:0 10px 30px #c19a4c25;font-size:14px}
+.auth-switch{border-top:1px solid #ffffff13;padding-top:18px;margin-top:20px;align-items:center}
+.auth-switch .text-button{padding:5px 0}
+.auth-register .auth-card{border-color:#ffffff20}
+.home-welcome{min-height:470px;border-radius:26px;box-shadow:0 28px 80px #0004}
+.home-welcome:before{background-image:url("https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=2000&q=90");background-position:center 46%}
+.home-welcome:after{background:linear-gradient(90deg,#080d19f5 0%,#080d19e8 43%,#080d19a1 100%),linear-gradient(0deg,#080d19aa,transparent)}
+.home-welcome h1{max-width:630px}
+.home-feature-card{min-height:245px}
+.home-section-heading{margin-top:48px}
+.home-progress-panel,.home-quick-panel{box-shadow:0 18px 48px #0002}
+@media(max-width:900px){.auth-screen{grid-template-columns:1fr}.auth-art{min-height:340px}.auth-form-wrap{min-height:auto}.auth-art:after{inset:12px}}
+@media(max-width:600px){.splash{background-position:68% center}.splash:after{background:linear-gradient(90deg,#03050cf2 0%,#03050cbd 58%,#03050c55 100%),linear-gradient(0deg,#03050cbb,transparent 60%)}.splash-copy h1{font-size:clamp(52px,14vw,72px)}.splash-copy p{max-width:280px}.splash-bottom{gap:11px}.splash-loader{width:62px;height:62px}.auth-art{min-height:275px;padding:28px}.auth-art h1{font-size:38px}.auth-art p{font-size:13px;max-width:300px}.auth-form-wrap{padding:16px}.auth-card{padding:24px;border-radius:20px}.auth-card h2{font-size:26px}.home-welcome{min-height:0}.home-feature-card{min-height:200px}}

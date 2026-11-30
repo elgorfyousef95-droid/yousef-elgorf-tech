@@ -13,39 +13,85 @@ let user=null,profile=null,cache={courses:[],academies:[],exams:[],labs:[]},exam
 const toast=msg=>{const el=document.createElement("div");el.className="toast";el.textContent=msg;$("#toast-root").append(el);setTimeout(()=>el.remove(),3600)};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function authView(mode="login",stage="form",phoneValue=""){
- const reg=mode==="register",recovery=mode==="recovery";
- const phoneOf=v=>{let d=String(v||"").replace(/[^\d+]/g,"");if(d.startsWith("+"))return d;d=d.replace(/\D/g,"");if(d.startsWith("00"))d=d.slice(2);if(d.startsWith("0"))d="20"+d.slice(1);return "+"+(d.startsWith("20")?d:"20"+d)};
+ const reg=mode==="register";
+ const phoneOf=value=>{
+  let digits=String(value||"").replace(/\D/g,"");
+  if(digits.startsWith("00"))digits=digits.slice(2);
+  if(digits.startsWith("0"))digits="20"+digits.slice(1);
+  if(!digits.startsWith("20"))digits="20"+digits;
+  return /^201[0125]\d{8}$/.test(digits)?"+"+digits:null;
+ };
  const logo='<img class="brand-logo-img" src="./assets/yousef-joaker-mark.svg" alt="شعار يوسف الجوكر">';
- const say=(s,bad)=>{const n=$("#auth-message");if(n){n.textContent=s;n.className="auth-message "+(bad?"is-error":"is-success")}};
+ const say=(message,bad=false)=>{const node=$("#auth-message");if(node){node.textContent=message;node.className="auth-message "+(bad?"is-error":"is-success")}};
+ const requestAuth=async(action,payload)=>{
+  const response=await fetch(SUPABASE_FUNCTIONS_URL+"/phone-password-auth",{
+   method:"POST",
+   headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY},
+   body:JSON.stringify({action,...payload})
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(result.error||"تعذر تنفيذ عملية الحساب.");
+  const {error}=await db.auth.setSession(result.session);
+  if(error)throw error;
+  return (await db.auth.getUser()).data.user;
+ };
  view.hidden=false;
- if(stage==="otp"){
-  view.innerHTML='<div class="auth-screen auth-login"><section class="auth-art"><div class="auth-brand">'+logo+'<span>يوسف <b>الجوكر</b></span></div><div class="auth-art-copy"><span class="eyebrow">SECURE VERIFICATION</span><h1>خطوة أمان<br><em>لحسابك</em></h1><p>تأكيد رقم الموبايل بيحمي حسابك.</p></div></section><section class="auth-form-wrap"><form class="auth-card" id="otp-form"><span class="auth-kicker">PHONE VERIFICATION</span><h2>اكتب كود التحقق</h2><p class="auth-hint">كود SMS اتبعت إلى <b dir="ltr">'+esc(phoneValue)+'</b></p><div class="field"><label>كود التحقق</label><input name="token" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required placeholder="••••••" class="otp-input"></div><button class="btn btn-primary btn-block" type="submit">تأكيد ومتابعة</button><div id="auth-message" class="auth-message"></div><button class="auth-link" type="button" id="back-auth">رجوع</button></form></section></div>';
-  $("#back-auth").onclick=()=>authView(reg?"register":recovery?"recovery":"login","form",phoneValue);
-  $("#otp-form").onsubmit=async e=>{e.preventDefault();const token=new FormData(e.currentTarget).get("token").trim(),btn=e.currentTarget.querySelector('[type="submit"]');btn.disabled=true;try{const {data,error}=await db.auth.verifyOtp({phone:phoneValue,token,type:"sms"});if(error)throw error;if(reg){const p=window.__pendingSignup||{};user=data.user;await ensureProfile(user,p.display_name,null,{phone:phoneValue,governorate:p.governorate,learning_goal:p.learning_goal});if(p.avatar)await uploadAvatar(p.avatar);window.__pendingSignup=null;await enterApp()}else if(recovery){authView("recovery","new-password",phoneValue)}else{user=data.user;await ensureProfile(user);await enterApp()}}catch(err){say(err.message||"الكود غير صحيح أو انتهت صلاحيته.",true)}finally{btn.disabled=false}};
-  return;
- }
- if(stage==="new-password"){
-  view.innerHTML='<div class="auth-screen auth-login"><section class="auth-art"><div class="auth-brand">'+logo+'<span>يوسف <b>الجوكر</b></span></div><div class="auth-art-copy"><span class="eyebrow">ACCOUNT RECOVERY</span><h1>ارجع أقوى<br><em>من الأول</em></h1></div></section><section class="auth-form-wrap"><form class="auth-card" id="new-password-form"><h2>تغيير كلمة السر</h2><div class="field"><label>كلمة السر الجديدة</label><input name="password" type="password" minlength="8" autocomplete="new-password" required></div><div class="field"><label>تأكيد كلمة السر</label><input name="confirm" type="password" minlength="8" required></div><button class="btn btn-primary btn-block" type="submit">حفظ كلمة السر</button><div id="auth-message" class="auth-message"></div></form></section></div>';
-  $("#new-password-form").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget),p=f.get("password");if(p!==f.get("confirm"))return say("كلمتا السر مش متطابقتين.",true);const btn=e.currentTarget.querySelector('[type="submit"]');btn.disabled=true;try{const {error}=await db.auth.updateUser({password:p});if(error)throw error;user=(await db.auth.getUser()).data.user;await ensureProfile(user);await enterApp()}catch(err){say(err.message,true)}finally{btn.disabled=false}};
-  return;
- }
- let fields='';
- if(reg)fields+='<div class="field"><label>الاسم بالكامل</label><input name="display_name" required minlength="2" maxlength="60" autocomplete="name" placeholder="اسمك اللي هيظهر على المنصة"></div>';
- fields+='<div class="field"><label>رقم الموبايل</label><input name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" required placeholder="01xxxxxxxxx" value="'+esc(phoneValue)+'"></div>';
+ const gov=["القاهرة","الجيزة","الإسكندرية","القليوبية","الغربية","المنوفية","الدقهلية","الشرقية","البحيرة","كفر الشيخ","دمياط","بورسعيد","الإسماعيلية","السويس","شمال سيناء","جنوب سيناء","الفيوم","بني سويف","المنيا","أسيوط","سوهاج","قنا","الأقصر","أسوان","البحر الأحمر","الوادي الجديد","مطروح"];
+ let fields="";
  if(reg){
-  const gov=["القاهرة","الجيزة","الإسكندرية","القليوبية","الغربية","المنوفية","الدقهلية","الشرقية","البحيرة","كفر الشيخ","دمياط","بورسعيد","الإسماعيلية","السويس","شمال سيناء","جنوب سيناء","الفيوم","بني سويف","المنيا","أسيوط","سوهاج","قنا","الأقصر","أسوان","البحر الأحمر","الوادي الجديد","مطروح"];
-  fields+='<div class="field-row"><div class="field"><label>المحافظة</label><select name="governorate" required><option value="">اختر محافظتك</option>'+gov.map(x=>'<option>'+x+'</option>').join("")+'</select></div><div class="field"><label>هدفك من المنصة</label><select name="learning_goal" required><option value="">اختار هدفك</option><option>تعلم البرمجة</option><option>الأمن السيبراني</option><option>الهاكينج الأخلاقي</option><option>تطوير مهاراتي التقنية</option><option>كل المجالات</option></select></div></div>';
+  fields+='<div class="field"><label>الاسم بالكامل</label><input name="display_name" required minlength="2" maxlength="60" autocomplete="name" placeholder="اكتب اسمك اللي هيظهر على المنصة"></div>';
+ }
+ fields+='<div class="field"><label>رقم الموبايل المصري</label><input name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" required placeholder="01xxxxxxxxx" value="'+esc(phoneValue)+'"><small class="field-note">رقم الموبايل هيكون اسم الدخول لحسابك، من غير رسائل أو أكواد تحقق.</small></div>';
+ if(reg){
+  fields+='<div class="field-row auth-field-grid"><div class="field"><label>المحافظة</label><select name="governorate" required><option value="">اختار محافظتك</option>'+gov.map(x=>'<option>'+x+'</option>').join("")+'</select></div><div class="field"><label>مستواك الحالي</label><select name="learning_level" required><option value="">اختار مستواك</option><option value="beginner">مبتدئ — لسه ببدأ</option><option value="intermediate">متوسط — عندي أساسيات</option><option value="advanced">متقدم — عندي خبرة</option></select></div></div>';
+  fields+='<div class="field"><label>مجال التعلم الأساسي</label><select name="learning_track" required><option value="">اختار المجال الأقرب ليك</option><option value="programming">البرمجة وتطوير المواقع والتطبيقات</option><option value="cybersecurity">الأمن السيبراني وحماية الأنظمة</option><option value="ethical-pentesting">اختبار الاختراق الأخلاقي</option><option value="networking">الشبكات وحماية البيانات</option><option value="artificial-intelligence">الذكاء الاصطناعي والتقنيات الحديثة</option><option value="all">عايز أتعلم كل المجالات</option></select></div>';
+  fields+='<div class="field"><label>هدفك من المنصة</label><select name="learning_goal" required><option value="">اختار هدفك</option><option value="start-from-zero">أبدأ من الصفر وأبني أساس قوي</option><option value="practical-projects">أنفذ مشاريع وتطبيقات عملية</option><option value="develop-skills">أطور مهاراتي وأحل تحديات</option><option value="career-ready">أجهز نفسي لسوق العمل</option><option value="explore-fields">أستكشف المجالات وأحدد تخصصي</option></select></div>';
   fields+='<div class="field"><label>صورتك الشخصية <span class="optional-label">اختياري</span></label><label class="avatar-upload" for="avatar-file"><span class="avatar-preview" id="avatar-preview">＋</span><span><b>اختار صورة من جهازك</b><small>JPG أو PNG أو WEBP · حتى 5 ميجابايت</small></span><input id="avatar-file" name="avatar" type="file" accept="image/png,image/jpeg,image/webp" hidden></label></div>';
  }
- if(!recovery)fields+='<div class="field"><label>كلمة السر</label><input name="password" type="password" required minlength="8" autocomplete="'+(reg?"new-password":"current-password")+'" placeholder="8 أحرف على الأقل"></div>';
- if(reg)fields+='<div class="field"><label>تأكيد كلمة السر</label><input name="confirm_password" type="password" required minlength="8" autocomplete="new-password" placeholder="اكتب كلمة السر مرة تانية"></div>';
- if(!reg&&!recovery)fields+='<div class="auth-forgot"><button type="button" class="auth-link" id="forgot-password">نسيت كلمة السر؟</button></div>';
- const submit=reg?"إنشاء حساب جديد":recovery?"إرسال كود الاستعادة":"تسجيل الدخول";
- view.innerHTML='<div class="auth-screen '+(reg?"auth-register":"auth-login")+'"><section class="auth-art"><div class="auth-brand">'+logo+'<span>يوسف <b>الجوكر</b></span></div><div class="auth-art-copy"><span class="eyebrow">THE NEXT LEVEL STARTS HERE</span><h1>'+(reg?"ابدأ رحلتك في عالم":"خليك سابق بخطوة في")+'<br><em>التقنية والهاكر</em></h1><p>'+(reg?"اتعلم، جرّب، وخلّي عندك مهارة حقيقية.":"ارجع لمكانك وكمل طريقك في البرمجة والأمن السيبراني.")+'</p></div><div class="auth-art-foot">LEARN · BUILD · BREAK LIMITS</div></section><section class="auth-form-wrap"><form class="auth-card" id="auth-form"><span class="auth-kicker">'+(reg?"CREATE YOUR ACCOUNT":"WELCOME BACK")+'</span><h2>'+(reg?"إنشاء حساب جديد":recovery?"نسيت كلمة السر؟":"تسجيل الدخول")+'</h2><p class="auth-hint">'+(reg?"بيانات بسيطة ونجهزلك مساحة تعلمك.":recovery?"هنبعت كود تحقق على رقم موبايلك.":"سجّل برقم موبايلك وكلمة السر.")+'</p>'+fields+'<button class="btn btn-primary btn-block auth-submit" type="submit">'+submit+'</button><div id="auth-message" class="auth-message"></div><div class="auth-switch"><span>'+(reg?"عندك حساب بالفعل؟":recovery?"افتكرت كلمة السر؟":"لسه معندكش حساب؟")+'</span><button class="auth-link" type="button" id="switch-auth">'+(reg||recovery?"تسجيل الدخول":"إنشاء حساب جديد")+'</button></div><p class="auth-privacy">بياناتك وصورتك بتُستخدم لتجهيز حسابك وتجربة التعلم داخل المنصة.</p></form></section></div>';
- $("#switch-auth").onclick=()=>authView(reg||recovery?"login":"register");
- const avatarInput=$("#avatar-file");if(avatarInput)avatarInput.onchange=()=>{const file=avatarInput.files?.[0];if(!file)return;if(file.size>5242880){avatarInput.value="";return say("حجم الصورة أكبر من 5 ميجابايت.",true)}const reader=new FileReader();reader.onload=()=>{$("#avatar-preview").innerHTML='<img src="'+reader.result+'" alt="معاينة الصورة">'};reader.readAsDataURL(file)};
- const forgot=$("#forgot-password");if(forgot)forgot.onclick=async()=>{const raw=$("#auth-form").elements.phone.value.trim();if(!raw)return say("اكتب رقم الموبايل الأول.",true);const phone=phoneOf(raw);try{const {error}=await db.auth.signInWithOtp({phone,options:{shouldCreateUser:false}});if(error)throw error;authView("recovery","otp",phone)}catch(err){say(err.message||"تعذر إرسال كود الاستعادة.",true)}};
- $("#auth-form").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget),phone=phoneOf(f.get("phone")),btn=e.currentTarget.querySelector('[type="submit"]');if(!/^\+201[0125]\d{8}$/.test(phone))return say("اكتب رقم موبايل مصري صحيح يبدأ بـ 010 أو 011 أو 012 أو 015.",true);if(recovery){btn.disabled=true;try{const {error}=await db.auth.signInWithOtp({phone,options:{shouldCreateUser:false}});if(error)throw error;authView("recovery","otp",phone)}catch(err){say(err.message||"تعذر إرسال كود الاستعادة.",true)}finally{btn.disabled=false}return}const password=String(f.get("password")||"");if(password.length<8)return say("كلمة السر لازم تكون 8 أحرف على الأقل.",true);if(reg&&password!==f.get("confirm_password"))return say("كلمتا السر مش متطابقتين.",true);btn.disabled=true;btn.textContent="جارٍ التحقق...";try{if(reg){const details={display_name:String(f.get("display_name")).trim(),governorate:String(f.get("governorate")),learning_goal:String(f.get("learning_goal")),avatar:avatarInput?.files?.[0]||null};const {data,error}=await db.auth.signUp({phone,password,options:{data:{display_name:details.display_name,governorate:details.governorate,learning_goal:details.learning_goal}}});if(error)throw error;window.__pendingSignup=details;if(data.session){user=data.user;await ensureProfile(user,details.display_name,null,{phone,governorate:details.governorate,learning_goal:details.learning_goal});if(details.avatar)await uploadAvatar(details.avatar);window.__pendingSignup=null;await enterApp()}else authView("register","otp",phone)}else{const {data,error}=await db.auth.signInWithPassword({phone,password});if(error)throw error;user=data.user;await ensureProfile(user);await enterApp()}}catch(err){say(err.message||"حصل خطأ. راجع البيانات وحاول تاني.",true)}finally{btn.disabled=false;btn.textContent=submit}};
+ fields+='<div class="field"><label>كلمة السر</label><input name="password" type="password" required minlength="8" maxlength="128" autocomplete="'+(reg?"new-password":"current-password")+'" placeholder="8 أحرف على الأقل"></div>';
+ if(reg)fields+='<div class="field"><label>تأكيد كلمة السر</label><input name="confirm_password" type="password" required minlength="8" maxlength="128" autocomplete="new-password" placeholder="اكتب كلمة السر مرة تانية"></div>';
+ const submit=reg?"إنشاء حسابك والبدء":"تسجيل الدخول";
+ view.innerHTML='<div class="auth-screen '+(reg?"auth-register":"auth-login")+'"><section class="auth-art"><div class="auth-brand">'+logo+'<span>يوسف <b>الجوكر</b><small>CYBER · CODE · CREATE</small></span></div><div class="auth-art-copy"><span class="eyebrow">'+(reg?"YOUR JOURNEY STARTS NOW":"WELCOME BACK TO THE ARENA")+'</span><h1>'+(reg?"ابدأ رحلتك<br>وابنِ مستقبلك":"رجعت لمكانك<br>كمل طريقك")+'<br><em>في عالم التقنية</em></h1><p>'+(reg?"تعلم البرمجة والأمن السيبراني واختبار الاختراق الأخلاقي بخطوات عملية ومسار واضح.":"مساحتك للتعلم والتجربة وبناء مهارات تقنية حقيقية.")+'</p></div><div class="auth-art-foot">LEARN · BUILD · PROTECT</div></section><section class="auth-form-wrap"><form class="auth-card" id="auth-form"><div class="auth-card-top"><span class="auth-kicker">'+(reg?"CREATE YOUR ACCOUNT":"YOUR ACCOUNT")+'</span><span class="auth-secure-mark">● دخول آمن</span></div><h2>'+(reg?"أنشئ حسابك":"أهلاً بعودتك")+'</h2><p class="auth-hint">'+(reg?"جهّز حسابك في دقيقة، وحدد المجال اللي حابب تبدأ منه.":"اكتب رقم موبايلك وكلمة السر للمتابعة.")+'</p>'+fields+'<button class="btn btn-primary btn-block auth-submit" type="submit">'+submit+'</button><div id="auth-message" class="auth-message" role="status" aria-live="polite"></div><div class="auth-switch"><span>'+(reg?"عندك حساب بالفعل؟":"أول مرة هنا؟")+'</span><button class="auth-link" type="button" id="switch-auth">'+(reg?"تسجيل الدخول":"إنشاء حساب جديد")+'</button></div><p class="auth-privacy">رقم الموبايل يُستخدم كاسم دخول فقط. لا نرسل رسائل تحقق. استخدم رقمًا يمكنك الوصول إليه واحتفظ بكلمة السر.</p></form></section></div>';
+ $("#switch-auth").onclick=()=>authView(reg?"login":"register");
+ const avatarInput=$("#avatar-file");
+ if(avatarInput)avatarInput.onchange=()=>{
+  const file=avatarInput.files?.[0];if(!file)return;
+  if(file.size>5242880){avatarInput.value="";return say("حجم الصورة أكبر من 5 ميجابايت.",true)}
+  const reader=new FileReader();reader.onload=()=>$("#avatar-preview").innerHTML='<img src="'+reader.result+'" alt="معاينة الصورة">';reader.readAsDataURL(file);
+ };
+ const forgot=document.createElement("button");
+ forgot.type="button";forgot.className="auth-link auth-forgot-link";forgot.textContent="نسيت كلمة السر؟";
+ forgot.onclick=()=>say("لا نستخدم رسائل SMS أو البريد لاستعادة الحساب. تواصل مع إدارة المنصة لاستعادة الوصول بعد التحقق من ملكية الحساب.",true);
+ if(!reg){const switchNode=$("#switch-auth");switchNode?.parentElement?.before(forgot)}
+ $("#auth-form").onsubmit=async e=>{
+  e.preventDefault();
+  const form=e.currentTarget,fd=new FormData(form),raw=String(fd.get("phone")||""),phone=phoneOf(raw),password=String(fd.get("password")||""),button=form.querySelector('[type="submit"]');
+  if(!phone)return say("اكتب رقم موبايل مصري صحيح يبدأ بـ 010 أو 011 أو 012 أو 015.",true);
+  if(password.length<8)return say("كلمة السر لازم تكون 8 أحرف على الأقل.",true);
+  if(reg&&password!==fd.get("confirm_password"))return say("كلمتا السر مش متطابقتين.",true);
+  button.disabled=true;button.textContent=reg?"جارٍ تجهيز حسابك...":"جارٍ تسجيل الدخول...";
+  try{
+   if(reg){
+    const details={
+     display_name:String(fd.get("display_name")||"").trim(),
+     governorate:String(fd.get("governorate")||""),
+     learning_goal:String(fd.get("learning_goal")||""),
+     learning_track:String(fd.get("learning_track")||""),
+     learning_level:String(fd.get("learning_level")||""),
+     avatar:avatarInput?.files?.[0]||null
+    };
+    user=await requestAuth("signup",{phone,password,display_name:details.display_name});
+    await ensureProfile(user,details.display_name,null,{phone_e164:phone,governorate:details.governorate,learning_goal:details.learning_goal,learning_track:details.learning_track,learning_level:details.learning_level});
+    if(details.avatar)await uploadAvatar(details.avatar);
+    await enterApp();
+   }else{
+    user=await requestAuth("login",{phone,password});
+    await ensureProfile(user,null,null,{phone_e164:phone});
+    await enterApp();
+   }
+  }catch(error){say(error.message||"حصل خطأ. راجع البيانات وحاول تاني.",true)}
+  finally{button.disabled=false;button.textContent=submit}
+ };
 }
 async function uploadAvatar(file){
  if(!file||!user)return;
@@ -55,7 +101,7 @@ async function uploadAvatar(file){
  const {error:pe}=await db.from("profiles").update({avatar_url:data.publicUrl,updated_at:new Date().toISOString()}).eq("id",user.id);if(pe)throw pe;
  await ensureProfile(user);
 }
-async function ensureProfile(u,name,username,extra={}){user=u;const {data,error}=await db.from("profiles").select("*").eq("id",u.id).maybeSingle();if(error)throw error;const details={...extra};delete details.phone;if(!data){const {error:e}=await db.from("profiles").upsert({id:u.id,display_name:name||u.user_metadata?.display_name||"متعلم جديد",username:username||u.user_metadata?.username||null,governorate:details.governorate||u.user_metadata?.governorate||null,learning_goal:details.learning_goal||u.user_metadata?.learning_goal||null,locale:"ar",bio:"",role:"student",xp:0,level:1},{onConflict:"id"});if(e)throw e}else if(Object.keys(details).length){const {error:e}=await db.from("profiles").update({...details,updated_at:new Date().toISOString()}).eq("id",u.id);if(e)throw e}const {data:p,error:pe}=await db.from("profiles").select("*").eq("id",u.id).single();if(pe)throw pe;profile=p}
+async function ensureProfile(u,name,username,extra={}){user=u;const {data,error}=await db.from("profiles").select("*").eq("id",u.id).maybeSingle();if(error)throw error;const details={...extra};delete details.phone;if(!data){const {error:e}=await db.from("profiles").upsert({id:u.id,display_name:name||u.user_metadata?.display_name||"متعلم جديد",username:username||u.user_metadata?.username||null,phone_e164:details.phone_e164||u.user_metadata?.phone_e164||null,governorate:details.governorate||u.user_metadata?.governorate||null,learning_goal:details.learning_goal||u.user_metadata?.learning_goal||null,learning_track:details.learning_track||u.user_metadata?.learning_track||null,learning_level:details.learning_level||u.user_metadata?.learning_level||null,locale:"ar",bio:"",role:"student",xp:0,level:1},{onConflict:"id"});if(e)throw e}else if(Object.keys(details).length){const {error:e}=await db.from("profiles").update({...details,updated_at:new Date().toISOString()}).eq("id",u.id);if(e)throw e}const {data:p,error:pe}=await db.from("profiles").select("*").eq("id",u.id).single();if(pe)throw pe;profile=p}
 async function loadData(){const jobs=await Promise.all([db.from("academies").select("*").eq("status","published").order("sort_order"),db.from("courses").select("*").eq("status","published").order("created_at",{ascending:false}),db.from("exams").select("*").eq("status","published").order("created_at",{ascending:false}),db.from("labs").select("*").eq("status","published").order("created_at",{ascending:false})]);cache.academies=jobs[0].data||[];cache.courses=jobs[1].data||[];cache.exams=jobs[2].data||[];cache.labs=jobs[3].data||[]}
 async function enterApp(){const currentUser=user||(await db.auth.getUser()).data.user;await Promise.all([ensureProfile(currentUser),loadData(),introFinished]);splash?.remove();render()}
 function pageHead(){const [t,d]=routeDetails();return [t,d]}

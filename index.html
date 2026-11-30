@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./styles-v2.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js'"></script>
 </head>
 <body>
   <div id="app" aria-live="polite">
@@ -24,6 +24,28 @@
     <main id="view" class="view" hidden></main>
   </div>
   <div id="toast-root" class="toast-root"></div>
+  <script>
+    window.setTimeout(function () {
+      var splash = document.getElementById("splash");
+      var view = document.getElementById("view");
+      if (!splash) return;
+      splash.remove();
+      if (view && (view.hidden || !view.innerHTML.trim())) {
+        view.hidden = false;
+        view.innerHTML = '<section class="auth-screen"><div class="auth-card"><h2>تعذر تشغيل المنصة</h2><p class="auth-hint">يبدو أن ملفًا أساسيًا لم يتم تحميله. تأكد من اتصال الإنترنت ثم أعد تحميل الصفحة.</p><button class="btn btn-primary btn-block" type="button" onclick="location.reload()">إعادة المحاولة</button></div></section>';
+      }
+    }, 6500);
+    window.addEventListener("error", function (event) {
+      if (!document.getElementById("splash")) return;
+      var splash = document.getElementById("splash");
+      var view = document.getElementById("view");
+      splash.remove();
+      if (view) {
+        view.hidden = false;
+        view.innerHTML = '<section class="auth-screen"><div class="auth-card"><h2>حصل خطأ أثناء تشغيل المنصة</h2><p class="auth-hint">'+String(event.message || "تعذر تحميل أحد الملفات").replace(/[<>&"]/g,"")+'</p><button class="btn btn-primary btn-block" type="button" onclick="location.reload()">إعادة المحاولة</button></div></section>';
+      }
+    });
+  </script>
   <script type="module" src="./js/app.js"></script>
 </body>
 </html>

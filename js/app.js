@@ -24,7 +24,8 @@ async function render(){if(!user){authView();return}const route=currentRoute(),[
  case"labs":body=Pages.labsPage(cache.labs);break;
  case"exams":body=Pages.examsPage(cache.exams);break;
  case"profile":body=Pages.profilePage(user,profile);break;
- case"settings":case"challenges":case"leaderboard":case"library":case"leaderboard":{const {data}=await db.from("profiles").select("id,display_name,xp,level").order("xp",{ascending:false}).limit(25);body=Pages.leaderboardPage(data||[]);break}
+ case"settings":case"library":body=Pages.genericPage(route);break;
+ case"leaderboard":{const {data}=await db.from("profiles").select("id,display_name,xp,level").order("xp",{ascending:false}).limit(25);body=Pages.leaderboardPage(data||[]);break}
  case"notifications":{const {data}=await db.from("notifications").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).limit(40);body=Pages.notificationsPage(data||[]);break}
  case"certificates":{const {data}=await db.from("certificates").select("*").eq("user_id",user.id).order("issued_at",{ascending:false});body=Pages.certificatesPage(data||[]);break}
  case"challenges":{const [{data:competitions},{data:entries}]=await Promise.all([db.from("competitions").select("*").eq("status","published").order("starts_at"),db.from("competition_entries").select("competition_id").eq("user_id",user.id)]);body=Pages.challengesPage(competitions||[],(entries||[]).map(x=>x.competition_id));break}

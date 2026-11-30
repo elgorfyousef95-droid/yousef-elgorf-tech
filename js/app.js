@@ -133,7 +133,7 @@ async function render(){
    case"labs":body=Pages.labsPage(cache.labs.filter(x=>x.status==="published"));break;
    case"exams":body=Pages.examsPage(cache.exams.filter(x=>x.status==="published"));break;
    case"profile":body=Pages.profilePage(user,profile);break;
-   case"admin":body=profile?.role==="admin"?Pages.adminPage(cache.academies,cache.levels,cache.courses,cache.exams,cache.lessons):Pages.lockedPage("admin",99);break;
+   case"admin":body=profile?.role==="admin"?Pages.adminPage(cache.academies,cache.levels,cache.courses,cache.exams,cache.lessons,cache.labs):Pages.lockedPage("admin",99);break;
    case"settings":case"library":body=Pages.genericPage(route);break;
    case"leaderboard":{const {data}=await db.from("profiles").select("id,display_name,avatar_url,xp,level").order("xp",{ascending:false}).limit(25);body=Pages.leaderboardPage(data||[]);break}
    case"notifications":{const {data}=await db.from("notifications").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).limit(40);body=Pages.notificationsPage(data||[]);break}
@@ -241,6 +241,9 @@ if(route==="admin"&&profile?.role==="admin"){
   const options=["a","b","c","d"].map(k=>({value:k.toUpperCase(),label:String(fd.get(k)||"")}));
   return {table:"exam_questions",data:{exam_id:fd.get("exam_id"),question_ar:String(fd.get("question_ar")||""),question_en:"",options,answer_key:fd.get("answer_key"),explanation_ar:String(fd.get("explanation_ar")||""),explanation_en:"",points:1,sort_order:0}};
  },"تمت إضافة السؤال لبنك الامتحان");
+ bindCreate("lesson-section-form",async fd=>({table:"lesson_sections",data:{lesson_id:fd.get("lesson_id"),section_type:fd.get("section_type"),title_ar:String(fd.get("title_ar")||"").trim(),body_ar:String(fd.get("body_ar")||""),section_order:Number(fd.get("section_order")||0)}}),"تمت إضافة صفحة الشرح");
+ bindCreate("lesson-question-form",async fd=>({table:"lesson_question_bank",data:{lesson_id:fd.get("lesson_id"),difficulty:fd.get("difficulty"),question_ar:String(fd.get("question_ar")||""),options:["a","b","c","d"].map(k=>({value:k.toUpperCase(),label:String(fd.get(k)||"")})),answer_key:fd.get("answer_key"),explanation_ar:String(fd.get("explanation_ar")||""),sort_order:0}}),"تمت إضافة سؤال التدريب");
+ bindCreate("lab-step-form",async fd=>({table:"lab_steps",data:{lab_id:fd.get("lab_id"),title_ar:String(fd.get("title_ar")||""),instructions_ar:String(fd.get("instructions_ar")||""),starter_code:String(fd.get("starter_code")||""),expected_result_ar:String(fd.get("expected_result_ar")||""),step_order:Number(fd.get("step_order")||0)}}),"تمت إضافة خطوة المعمل");
 }
  if(route==="notifications")document.querySelectorAll("[data-read-notification]").forEach(b=>b.onclick=async()=>{const {error}=await db.from("notifications").update({read_at:new Date().toISOString()}).eq("id",b.dataset.readNotification).eq("user_id",user.id);if(error)toast(error.message);else render()});
  if(route==="challenges")document.querySelectorAll("[data-join-competition]").forEach(b=>b.onclick=async()=>{const {error}=await db.from("competition_entries").insert({competition_id:b.dataset.joinCompetition,user_id:user.id,score:0});if(error)toast(error.message);else{toast("تم تسجيل اشتراكك في التحدي");render()}});

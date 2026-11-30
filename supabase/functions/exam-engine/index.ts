@@ -14,7 +14,10 @@ Deno.serve(async(req:Request)=>{
  try{
   const body=await req.json(),examId=String(body.examId||"");
   if(!examId)return reply({error:"examId is required"},400);
-  const {data:exam,error:examError}=await admin.from("exams").select("id,title_ar,duration_minutes,pass_percent,status").eq("id",examId).eq("status","published").maybeSingle();
+  const {data:accessLevel,error:accessError}=await admin.schema("private").rpc("user_access_level",{target_user:authData.user.id});
+  if(accessError)throw accessError;
+  const {data:exam,error:examError}=await admin.from("exams").select("id,title_ar,duration_minutes,pass_percent,status,required_level").eq("id",examId).eq("status","published").maybeSingle();
+  if(exam && Number(accessLevel||0)<Number(exam.required_level||2))return reply({error:"هذا الاختبار يحتاج مستوى اشتراك أعلى."},403);
   if(examError||!exam)return reply({error:"الاختبار غير متاح"},404);
   const {data:questions,error:qError}=await admin.from("exam_questions").select("id,question_ar,options,points,sort_order,answer_key,explanation_ar").eq("exam_id",examId).order("sort_order");
   if(qError)throw qError;

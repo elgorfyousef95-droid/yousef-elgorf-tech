@@ -508,3 +508,37 @@ html,body{margin:0;min-height:100%;background:#05050b}
 @media(max-width:720px){.neo-academy-stack{gap:12px}.neo-academy-banner{min-height:150px;padding:14px}.neo-academy-banner h2{font-size:18px}.neo-academy-banner p{font-size:9px}.neo-level-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:9px}.neo-level-tile{padding:8px}.neo-level-tile b{font-size:8px}.neo-level-tile small{font-size:7px}}
 
 .neo-shell{grid-template-columns:1fr!important}.neo-sidebar{display:none!important}.neo-main{min-width:0}.neo-top-navigation{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:18px;overflow-x:auto;padding:7px 18px;border-bottom:1px solid #ffffff12;background:#0b1421ed;backdrop-filter:blur(16px);scrollbar-width:thin}.neo-top-navigation .neo-nav-group,.neo-top-navigation .neo-nav-link{display:flex;align-items:center;gap:6px}.neo-top-navigation .neo-nav-group{flex:none}.neo-top-navigation .neo-nav-group>small{color:#688297;font-size:8px}.neo-top-navigation .neo-nav-link{padding:7px 9px;border-radius:8px;color:#9aabba;white-space:nowrap}.neo-top-navigation .neo-nav-link.active{background:#73dfc21a;color:#9af0db}.neo-top-navigation svg{width:16px;height:16px}.neo-top-navigation b{font-size:9px}.neo-page{max-width:1500px;margin-inline:auto}.neo-lesson-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:start}.neo-lesson-outline{position:sticky;top:105px;display:grid;gap:7px;padding:15px;border:1px solid #ffffff16;border-radius:13px;background:#101c2a}.neo-lesson-outline>b{color:#8fe8d2;font-size:12px}.neo-lesson-outline a,.neo-lesson-outline small{padding:7px;border-radius:7px;color:#aebdca;font-size:10px}.neo-lesson-content{min-width:0}.neo-lesson-section{margin-bottom:14px;padding:20px;border:1px solid #ffffff16;border-radius:14px;background:#101c2a;scroll-margin-top:110px}.neo-lesson-section>small{color:#8de8d1;font-size:9px;font-weight:800}.neo-lesson-section h2{margin:8px 0 14px;color:#f2f7fa;font-size:20px}.neo-lesson-prose{color:#d4e0e8;font-size:14px;line-height:2.15;white-space:pre-wrap}.neo-material-link{display:block;padding:10px 0;color:#90e9d2}.neo-practice-question{display:grid;gap:8px;padding:14px 0;border-bottom:1px solid #ffffff16;color:#e9f1f5}.neo-practice-question label{display:flex;gap:8px;padding:9px;border-radius:8px;background:#091522;color:#b9c8d3}.neo-practice-question details{color:#91e6d0;font-size:11px}@media(max-width:720px){.neo-top-navigation{top:60px;gap:8px;padding:6px 9px}.neo-top-navigation .neo-nav-group>small{display:none}.neo-top-navigation .neo-nav-link{padding:8px 9px}.neo-top-navigation b{font-size:9px}.neo-lesson-layout{grid-template-columns:1fr;gap:9px}.neo-lesson-outline{position:relative;top:auto;display:flex;overflow-x:auto;gap:6px;padding:9px}.neo-lesson-outline>b{flex:none}.neo-lesson-outline a,.neo-lesson-outline small{flex:none;white-space:nowrap;font-size:9px}.neo-lesson-section{padding:14px}.neo-lesson-section h2{font-size:17px}.neo-lesson-prose{font-size:13px;line-height:2.05}}
+
+/* Dedicated academy level experience */
+.neo-level-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+.neo-level-tile{position:relative;isolation:isolate;overflow:hidden;min-height:116px;padding:18px;display:flex;align-items:center;gap:14px;border:1px solid #29415c;border-radius:18px;background:linear-gradient(105deg,#0a1729f2,#101f34e8),var(--level-cover) center/cover;color:inherit;text-decoration:none;transition:.2s}
+.neo-level-tile:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(120deg,#0a1729e8,#10243ad9)}
+.neo-level-tile.is-open{border-color:#327e78}
+.neo-level-tile.is-open:hover{transform:translateY(-3px);border-color:#69d8bd}
+.neo-level-tile.is-locked{opacity:.62;filter:saturate(.55);cursor:not-allowed}
+.neo-level-tile>span{display:grid;place-items:center;width:48px;height:48px;flex:none;border-radius:14px;background:#75e0c21c;color:#85e5cb;font:700 20px 'Space Grotesk'}
+.neo-level-tile>div{display:grid;gap:5px;min-width:0}
+.neo-level-tile small,.neo-unit-card>small{font:700 10px 'Space Grotesk';letter-spacing:1.2px;color:#86d9c6}
+.neo-level-tile b{font-size:14px;line-height:1.6}
+.neo-level-tile em{font-size:11px;color:#a7b8cc;font-style:normal}
+.neo-level-tile i{margin-inline-start:auto;font-style:normal}
+.neo-level-hero{position:relative;isolation:isolate;overflow:hidden;min-height:260px;padding:clamp(24px,5vw,48px);border-radius:24px;background:linear-gradient(90deg,#07101df5,#0b1b2de0 55%,#0a1827a8),var(--level-hero) center/cover;border:1px solid #28435d;display:flex;align-items:end;margin-bottom:22px}
+.neo-level-hero>div{max-width:760px}
+.neo-level-hero small{color:#82dfc5;font:700 11px 'Space Grotesk';letter-spacing:1.5px}
+.neo-level-hero h1{font-size:clamp(26px,4vw,42px);margin:10px 0}
+.neo-level-hero p{color:#c0ccda;line-height:1.9}
+.neo-level-progress{height:8px;border-radius:20px;background:#ffffff20;overflow:hidden;margin:18px 0 8px;max-width:440px}
+.neo-level-progress span{display:block;height:100%;background:linear-gradient(90deg,#52c8aa,#b4e7cb);border-radius:20px}
+.neo-level-hero b{font-size:12px;color:#c8e8dc}
+.neo-level-toolbar{display:flex;align-items:center;justify-content:space-between;margin:20px 0}
+.neo-level-toolbar h2{font-size:20px;margin:0}.neo-level-toolbar span{color:#9eafc2;font-size:12px}
+.neo-unit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.neo-unit-card{padding:20px;border:1px solid #263b52;border-radius:18px;background:linear-gradient(145deg,#12233a,#0c1728);min-height:210px;display:flex;flex-direction:column;align-items:flex-start}
+.neo-unit-card h3{font-size:16px;line-height:1.7;margin:10px 0}
+.neo-unit-card p{font-size:12px;color:#a8b8c9;line-height:1.8;margin:0 0 16px}
+.neo-unit-meta{display:flex;gap:14px;color:#9aafc1;font-size:11px;margin-top:auto;margin-bottom:14px}
+.neo-unit-card .btn{width:100%}.neo-unit-card.is-disabled{opacity:.65}
+.neo-unit-lock{font-size:12px;color:#c6a96b;margin-top:auto}
+.neo-locked-notice{padding:16px;border:1px solid #765e35;background:#3b2d171f;border-radius:14px;color:#e4c98d;margin-bottom:18px}
+.neo-back-link{display:inline-block;margin:22px 0;color:#8ddfc8}
+@media(max-width:650px){.neo-level-grid,.neo-unit-grid{grid-template-columns:1fr}.neo-level-hero{min-height:220px}.neo-level-tile{min-height:100px}}

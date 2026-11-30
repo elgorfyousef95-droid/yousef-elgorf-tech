@@ -199,7 +199,7 @@ if(route==="admin"&&profile?.role==="admin"){
    $("#copy-generated-code").onclick=async()=>{try{await navigator.clipboard.writeText(result.code);toast("تم نسخ الكود")}catch{toast("حدد الكود وانسخه يدويًا")}};
    toast(result.message||"تم إنشاء الكود");
   }catch(err){toast(err.message)}
-  finally{button.disabled=false;button.textContent="إنشاء كود آمن"}
+  finally{button.disabled=false;button.textContent="إنشاء كود رقمي من 8 أرقام"}
  };
 }
 if(route==="subscriptions"){

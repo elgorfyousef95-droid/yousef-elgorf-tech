@@ -156,9 +156,10 @@ async function render(){
     const previousFinalPassed=selected.level_number===1||(previousFinal&&(attemptRows||[]).some(a=>a.exam_id===previousFinal.id&&a.submitted_at&&Number(a.max_score)>0&&(Number(a.score)/Number(a.max_score))*100>=previousFinal.pass_percent));
     const prevComplete=selected.level_number===1||(prevLessons.length>0&&prevLessons.every(x=>done.has(x.id))&&previousFinalPassed);
     const ordered=[...units].sort((a,b)=>a.unit_order-b.unit_order);
+    const firstUnitOrder=ordered.length?ordered[0].unit_order:1;
     const unitUnlocks={};
-    ordered.forEach((unit,index)=>{
-     if(index===0){unitUnlocks[unit.id]=true;return;}
+    ordered.forEach(unit=>{
+     if(unit.unit_order===firstUnitOrder){unitUnlocks[unit.id]=true;return;}
      const previousOrder=ordered.filter(x=>x.unit_order<unit.unit_order).reduce((max,x)=>Math.max(max,x.unit_order),-1);
      const candidates=ordered.filter(x=>x.unit_order===previousOrder).sort((a,b)=>(a.status==="published"?1:0)-(b.status==="published"?1:0));
      const prior=candidates[candidates.length-1];

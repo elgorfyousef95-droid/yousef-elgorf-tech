@@ -139,7 +139,7 @@ async function render(){
    case"labs":body=Pages.labsPage(cache.labs);break;
    case"exams":body=Pages.examsPage(cache.exams);break;
    case"profile":body=Pages.profilePage(user,profile);break;
-   case"subscriptions":body=Pages.subscriptionsPage(cache.plans,cache.subscriptions);break;
+   case"subscriptions":body=Pages.subscriptionsPage(cache.plans,cache.subscriptions);break;\n   case"admin":body=profile?.role==="admin"?Pages.adminPage(cache.plans):Pages.lockedPage("admin",99);break;
    case"settings":case"library":body=Pages.genericPage(route);break;
    case"leaderboard":{const {data}=await db.from("profiles").select("id,display_name,avatar_url,xp,level").order("xp",{ascending:false}).limit(25);body=Pages.leaderboardPage(data||[]);break}
    case"notifications":{const {data}=await db.from("notifications").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).limit(40);body=Pages.notificationsPage(data||[]);break}
@@ -185,6 +185,20 @@ function bindPage(route){
   const {error}=await db.from("profiles").update(updates).eq("id",user.id);
   if(error){toast(error.message);return}
   try{const avatar=$("#profile-avatar-file")?.files?.[0],cover=$("#profile-cover-file")?.files?.[0];if(avatar)await uploadProfileImage(avatar,"avatar_url","profile");if(cover)await uploadProfileImage(cover,"cover_url","cover");await ensureProfile(user);toast("تم تحديث ملفك الشخصي");render()}catch(err){toast(err.message)}
+ };
+}
+if(route==="admin"&&profile?.role==="admin"){
+ const form=$("#admin-code-form");
+ if(form)form.onsubmit=async e=>{
+  e.preventDefault();const fd=new FormData(form),button=form.querySelector("button");
+  button.disabled=true;button.textContent="جارٍ إنشاء الكود...";
+  try{
+   const result=await callFunction("admin-subscriptions",{action:"create_code",plan_name:fd.get("plan_name"),duration_days:Number(fd.get("duration_days")),max_uses:Number(fd.get("max_uses"))});
+   const box=$("#admin-code-result");box.hidden=false;box.innerHTML='<div class="generated-code-label">الكود الجديد — انسخه واحفظه الآن</div><strong class="generated-code-value">'+esc(result.code)+'</strong><p>'+esc(result.plan_name)+' · '+result.duration_days+' يوم · '+result.max_uses+' استخدام</p><button type="button" class="btn btn-secondary" id="copy-generated-code">نسخ الكود</button>';
+   $("#copy-generated-code").onclick=async()=>{try{await navigator.clipboard.writeText(result.code);toast("تم نسخ الكود")}catch{toast("حدد الكود وانسخه يدويًا")}};
+   toast(result.message||"تم إنشاء الكود");
+  }catch(err){toast(err.message)}
+  finally{button.disabled=false;button.textContent="إنشاء كود آمن"}
  };
 }
 if(route==="subscriptions"){

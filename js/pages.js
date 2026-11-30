@@ -85,7 +85,7 @@ export function academiesPage(rows,levels=[],courses=[],progress=[]){
   return '<section class="neo-academy-detail"><div class="neo-academy-banner" style="--neo-cover:url(&quot;'+esc(a.cover_url||pics[i%pics.length])+'&quot;)"><div><small>LEARNING ACADEMY '+String(i+1).padStart(2,"0")+'</small><h2>'+esc(a.title_ar)+'</h2><p>'+esc(a.description_ar||"مسار تخصصي متدرج.")+'</p><b>'+ls.length+' مستوى في المسار</b></div></div><div class="neo-level-grid">'+(cards||'<div class="neo-empty-strip">المستويات قيد التجهيز.</div>')+'</div></section>';
  }).join("")+'</div>':'<div class="empty-state"><strong>الأكاديميات قيد التجهيز</strong>سيتم نشرها بعد تجهيز المحتوى.</div>');
 }
-export function levelPage(level,units=[],allLevels=[],progress=[],lessons=[]){
+export function levelPage(level,units=[],allLevels=[],progress=[],lessons=[],unitUnlocks={}){
  const images=["https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1400&q=85","https://images.unsplash.com/photo-1515879218367-8466d910aaa4?auto=format&fit=crop&w=1400&q=85","https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1400&q=85","https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1400&q=85","https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=1400&q=85"];
  const completed=new Set((progress||[]).filter(x=>x.completed).map(x=>x.lesson_id));
  const levelLessons=(lessons||[]).filter(x=>units.some(u=>u.id===x.course_id));
@@ -103,8 +103,8 @@ export function levelPage(level,units=[],allLevels=[],progress=[],lessons=[]){
  '<div class="neo-unit-grid">'+(units||[]).sort((a,b)=>a.unit_order-b.unit_order).map((u,i)=>{
   const ls=levelLessons.filter(l=>l.course_id===u.id);
   const finished=ls.filter(l=>completed.has(l.id)).length;
-  const available=unlocked&&u.status==="published";
-  return '<article class="neo-unit-card '+(available?"":"is-disabled")+'"><small>UNIT '+String(i+1).padStart(2,"0")+'</small><h3>'+esc(u.title_ar)+'</h3><p>'+esc(u.description_ar||"وحدة تعليمية من مسار المستوى.")+'</p><div class="neo-unit-meta"><span>'+ls.length+' درس</span><span>'+finished+'/'+ls.length+' مكتمل</span></div>'+(available?'<button class="btn btn-primary" data-course="'+u.id+'">افتح الوحدة ←</button>':'<span class="neo-unit-lock">'+(unlocked?"المحتوى قيد التجهيز":"🔒 مقفولة")+'</span>')+'</article>';
+  const available=unlocked&&u.status==="published"&&unitUnlocks[u.id]!==false;
+  return '<article class="neo-unit-card '+(available?"":"is-disabled")+'"><small>UNIT '+String(i+1).padStart(2,"0")+'</small><h3>'+esc(u.title_ar)+'</h3><p>'+esc(u.description_ar||"وحدة تعليمية من مسار المستوى.")+'</p><div class="neo-unit-meta"><span>'+ls.length+' درس</span><span>'+finished+'/'+ls.length+' مكتمل</span></div>'+(available?'<button class="btn btn-primary" data-course="'+u.id+'">افتح الوحدة ←</button>':'<span class="neo-unit-lock">'+(!unlocked?"🔒 المستوى مقفول":(u.status!=="published"?"المحتوى قيد التجهيز":"🔒 أكمل الوحدة السابقة وامتحانها"))+'</span>')+'</article>';
  }).join("")+'</div><a class="neo-back-link" href="#/academies">← العودة إلى الأكاديمية</a>';
 }
 export function coursesPage(rows,level=null){

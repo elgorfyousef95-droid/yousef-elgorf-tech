@@ -48,7 +48,7 @@ export function academiesPage(rows,levels=[],courses=[],progress=[]){
    const units=(courses||[]).filter(c=>c.level_id===l.id);
    const lessonIds=(window.__academyLessonMap||{})[l.id]||[];
    const done=lessonIds.filter(id=>completed.has(id)).length;
-   const unlocked=l.level_number===1||ls.some(prev=>prev.level_number===l.level_number-1&&prev._complete===true);
+   const prev=ls.find(prev=>prev.level_number===l.level_number-1); const prevIds=prev?((window.__academyLessonMap||{})[prev.id]||[]):[]; const unlocked=l.level_number===1||(prevIds.length>0&&prevIds.every(id=>completed.has(id)));
    const cover=l.cover_url||pics[(l.level_number-1)%pics.length];
    return '<a class="neo-level-tile '+(unlocked?"is-open":"is-locked")+'" href="'+(unlocked?'#/level?id='+l.id:'#')+'" '+(!unlocked?'aria-disabled="true" tabindex="-1"':'')+' style="--level-cover:url(&quot;'+esc(cover)+'&quot;)"><span>'+String(l.level_number).padStart(2,"0")+'</span><div><small>LEVEL '+l.level_number+' · '+(unlocked?"متاح":"مقفول")+'</small><b>'+esc(l.title_ar)+'</b><em>'+units.length+' وحدة · '+done+' درس مكتمل</em></div><i>'+(unlocked?"←":"🔒")+'</i></a>';
   }).join("");

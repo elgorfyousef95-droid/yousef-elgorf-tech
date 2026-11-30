@@ -14,7 +14,7 @@ Deno.serve(async(req:Request)=>{
  try{
   const body=await req.json(),examId=String(body.examId||"");
   if(!examId)return reply({error:"examId is required"},400);
-  const {data:accessLevel,error:accessError}=await admin.schema("private").rpc("user_access_level",{target_user:authData.user.id});
+  const {data:accessLevel,error:accessError}=await admin.rpc("get_user_access_level",{target_user:authData.user.id});
   if(accessError)throw accessError;
   const {data:exam,error:examError}=await admin.from("exams").select("id,title_ar,duration_minutes,pass_percent,status,required_level").eq("id",examId).eq("status","published").maybeSingle();
   if(exam && Number(accessLevel||0)<Number(exam.required_level||2))return reply({error:"هذا الاختبار يحتاج مستوى اشتراك أعلى."},403);

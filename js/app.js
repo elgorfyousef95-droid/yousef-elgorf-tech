@@ -141,14 +141,34 @@ async function render(){
     const selected=cache.levels.find(x=>x.id===levelId);
     if(!selected){body=Pages.lockedPage();break}
     const units=cache.courses.filter(x=>x.level_id===selected.id);
-    const [{data:lessonRows},{data:allPublishedCourses}]=await Promise.all([db.from("lessons").select("id,course_id,status").eq("status","published"),db.from("courses").select("id,level_id,status")]);
+    const [{data:lessonRows},{data:allPublishedCourses},{data:unitExams},{data:attemptRows}]=await Promise.all([
+     db.from("lessons").select("id,course_id,status").eq("status","published"),
+     db.from("courses").select("id,level_id,status"),
+     db.from("exams").select("id,course_id,level_id,exam_scope,status,pass_percent").eq("status","published"),
+     db.from("exam_attempts").select("exam_id,score,max_score,submitted_at").eq("user_id",user.id)
+    ]);
     window.__academyLessons=lessonRows||[];window.__academyCourses=allPublishedCourses||[];
     const previous=cache.levels.find(x=>x.academy_id===selected.academy_id&&x.level_number===selected.level_number-1);
     const prevCourses=(allPublishedCourses||[]).filter(x=>x.level_id===previous?.id);
     const prevLessons=(lessonRows||[]).filter(x=>prevCourses.some(c=>c.id===x.course_id));
     const done=new Set((cache.progress||[]).filter(x=>x.completed).map(x=>x.lesson_id));
-    const prevComplete=selected.level_number===1||(prevLessons.length>0&&prevLessons.every(x=>done.has(x.id)));
-    body=Pages.levelPage(prevComplete?selected:{...selected,_locked:true},units,cache.levels,cache.progress||[],lessonRows||[]);
+    const previousFinal=(unitExams||[]).find(e=>e.level_id===previous?.id&&e.exam_scope==="final");
+    const previousFinalPassed=selected.level_number===1||(previousFinal&&(attemptRows||[]).some(a=>a.exam_id===previousFinal.id&&a.submitted_at&&Number(a.max_score)>0&&(Number(a.score)/Number(a.max_score))*100>=previousFinal.pass_percent));
+    const prevComplete=selected.level_number===1||(prevLessons.length>0&&prevLessons.every(x=>done.has(x.id))&&previousFinalPassed);
+    const ordered=[...units].sort((a,b)=>a.unit_order-b.unit_order);
+    const unitUnlocks={};
+    ordered.forEach((unit,index)=>{
+     if(index===0){unitUnlocks[unit.id]=true;return;}
+     const previousOrder=ordered.filter(x=>x.unit_order<unit.unit_order).reduce((max,x)=>Math.max(max,x.unit_order),-1);
+     const candidates=ordered.filter(x=>x.unit_order===previousOrder).sort((a,b)=>(a.status==="published"?1:0)-(b.status==="published"?1:0));
+     const prior=candidates[candidates.length-1];
+     const priorLessons=(lessonRows||[]).filter(x=>x.course_id===prior?.id);
+     const priorExam=(unitExams||[]).find(e=>e.course_id===prior?.id&&e.exam_scope==="unit");
+     const lessonsPassed=priorLessons.length>0&&priorLessons.every(x=>done.has(x.id));
+     const examPassed=priorExam&&(attemptRows||[]).some(a=>a.exam_id===priorExam.id&&a.submitted_at&&Number(a.max_score)>0&&(Number(a.score)/Number(a.max_score))*100>=priorExam.pass_percent);
+     unitUnlocks[unit.id]=Boolean(lessonsPassed&&examPassed);
+    });
+    body=Pages.levelPage(prevComplete?selected:{...selected,_locked:true},units,cache.levels,cache.progress||[],lessonRows||[],unitUnlocks);
     break;
    }
    case"courses":{const levelId=new URLSearchParams(location.hash.split("?")[1]||"").get("level");const selectedLevel=cache.levels.find(x=>x.id===levelId)||null;const rows=cache.courses.filter(x=>x.status==="published"&&(!levelId||x.level_id===levelId));body=Pages.coursesPage(rows,selectedLevel);break;}

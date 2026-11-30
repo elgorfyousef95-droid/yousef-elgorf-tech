@@ -128,8 +128,8 @@ async function render(){
  try{
   switch(route){
    case"home":body=Pages.homePage(profile,{academies:cache.academies.filter(x=>x.status==="published"),levels:cache.levels,courses:cache.courses.filter(x=>x.status==="published"),lessons:cache.lessons.filter(x=>x.status==="published").length,completed:cache.completed});break;
-   case"academies":body=Pages.academiesPage(cache.academies.filter(x=>x.status==="published"));break;
-   case"courses":body=Pages.coursesPage(cache.courses.filter(x=>x.status==="published"));break;
+   case"academies":body=Pages.academiesPage(cache.academies.filter(x=>x.status==="published"),cache.levels);break;
+   case"courses":{const levelId=new URLSearchParams(location.hash.split("?")[1]||"").get("level");const selectedLevel=cache.levels.find(x=>x.id===levelId)||null;const rows=cache.courses.filter(x=>x.status==="published"&&(!levelId||x.level_id===levelId));body=Pages.coursesPage(rows,selectedLevel);break;}
    case"labs":body=Pages.labsPage(cache.labs.filter(x=>x.status==="published"));break;
    case"exams":body=Pages.examsPage(cache.exams.filter(x=>x.status==="published"));break;
    case"profile":body=Pages.profilePage(user,profile);break;

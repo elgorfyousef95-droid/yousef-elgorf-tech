@@ -464,3 +464,41 @@ html,body{margin:0;min-height:100%;background:#05050b}
 @media(max-width:1050px){.neo-shell{grid-template-columns:220px minmax(0,1fr)}.neo-academy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.neo-welcome-hero{grid-template-columns:minmax(0,1fr) 135px;padding:21px}.neo-two-column{grid-template-columns:1fr}.neo-quick-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.neo-quick-panel>small,.neo-quick-panel h3{grid-column:1/-1}}
 @media(max-width:720px){.neo-shell{display:block;min-height:100dvh;padding-bottom:68px}.neo-sidebar{display:none}.neo-topbar{height:56px;padding:0 12px}.neo-mobile-brand{display:flex;align-items:center;gap:7px;color:#fff;font:800 9px 'Space Grotesk';letter-spacing:.4px}.neo-mobile-brand img{width:29px;height:29px}.neo-top-title{display:none}.neo-top-actions{gap:6px}.neo-xp-chip{padding:7px 8px;font-size:8px}.neo-notification-button{width:32px;height:32px}.neo-top-avatar{width:31px;height:31px}.neo-page{padding:13px 11px 26px}.neo-welcome-hero{grid-template-columns:minmax(0,1fr) 83px;gap:7px;min-height:270px;padding:15px 12px;border-radius:14px}.neo-welcome-image{background-position:58% center}.neo-live-label{padding:6px 8px;font-size:7px}.neo-welcome-content>small{margin-top:17px;font-size:8px}.neo-welcome-content h1{font-size:clamp(23px,7vw,31px);line-height:1.42}.neo-welcome-content p{font-size:8px;line-height:1.85}.neo-welcome-actions{gap:6px;margin-top:12px}.neo-welcome-actions a{padding:9px 8px;font-size:7px}.neo-rank-card{padding:10px 5px;border-radius:11px}.neo-rank-card small,.neo-rank-card span{font-size:6px}.neo-rank-card>b{font-size:39px}.neo-rank-card strong{font-size:12px}.neo-rank-card hr{margin:9px 0}.neo-stats-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:9px 0 24px}.neo-stats-row article{grid-template-columns:32px 1fr;column-gap:8px;padding:9px}.neo-stats-row article>span{width:31px;height:31px}.neo-stats-row svg{width:18px;height:18px}.neo-stats-row small{font-size:7px}.neo-stats-row b{font-size:14px}.neo-section{margin:23px 0}.neo-section-heading{align-items:flex-start;gap:6px}.neo-section-heading h2{font-size:15px}.neo-section-heading p{font-size:8px}.neo-section-heading>a{font-size:7px}.neo-continue-card{min-height:135px;padding:14px}.neo-continue-card h3{font-size:15px}.neo-continue-card p{font-size:8px}.neo-academy-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.neo-academy-card{min-height:215px;padding:10px;border-radius:11px}.neo-card-top{font-size:6px}.neo-card-top>span:last-child{width:31px;height:31px}.neo-card-top svg{width:19px;height:19px}.neo-card-copy h3{font-size:12px}.neo-card-copy p{min-height:46px;font-size:7px;line-height:1.7}.neo-card-copy>b{font-size:7px}.neo-two-column{gap:8px;margin:24px 0}.neo-levels-panel,.neo-quick-panel{padding:12px}.neo-level-list{grid-template-columns:1fr;gap:6px}.neo-level-card{padding:8px}.neo-level-card>span:first-child{width:32px;height:32px;font-size:11px}.neo-level-card b{font-size:8px}.neo-level-card p{font-size:7px}.neo-quick-panel{grid-template-columns:1fr}.neo-quick-panel>small,.neo-quick-panel h3{grid-column:auto}.neo-quick-panel h3{font-size:14px}.neo-quick-panel>a{padding:9px 0}.neo-bottom-cta{align-items:flex-start;flex-direction:column;margin:25px 0 5px;padding:15px}.neo-bottom-cta h2{font-size:14px}.neo-bottom-cta>a{width:100%;text-align:center}.neo-mobile-nav{position:fixed;right:0;left:0;bottom:0;z-index:60;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:6px 5px calc(6px + env(safe-area-inset-bottom));border-top:1px solid #ffffff16;background:#0b1421f5;backdrop-filter:blur(18px)}.neo-mobile-nav a{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 1px;border-radius:8px;color:#8799ac}.neo-mobile-nav a.active{background:#72dfc21a;color:#95efda}.neo-mobile-nav svg{width:19px;height:19px}.neo-mobile-nav b{font-size:7px;font-weight:700}.neo-admin-hero{padding:15px}.neo-admin-hero h1{font-size:20px}.neo-admin-hero p{font-size:9px}.neo-admin-summary{grid-template-columns:repeat(2,1fr);gap:7px}.neo-admin-summary article{padding:10px}.neo-admin-grid{grid-template-columns:1fr;gap:9px}.neo-admin-wide{grid-column:auto}.neo-admin-form{padding:12px}.neo-admin-form h2{font-size:13px}.neo-admin-form label{font-size:8px}.neo-admin-form input,.neo-admin-form textarea,.neo-admin-form select{font-size:9px;padding:9px}.neo-form-pair{gap:6px}}
 @media(max-width:360px){.neo-welcome-hero{grid-template-columns:minmax(0,1fr) 70px;padding:12px 9px}.neo-welcome-content h1{font-size:22px}.neo-rank-card>b{font-size:33px}.neo-welcome-actions a{font-size:6px}.neo-academy-card{min-height:205px}}
+
+/* Mobile readability refinements */
+@media(max-width:720px){
+ .neo-topbar{height:60px}
+ .neo-mobile-brand{font-size:10px}
+ .neo-mobile-brand img{width:32px;height:32px}
+ .neo-xp-chip{font-size:9px;padding:8px 9px}
+ .neo-welcome-hero{min-height:285px;padding:16px 13px}
+ .neo-welcome-content>small{font-size:10px}
+ .neo-welcome-content h1{font-size:clamp(25px,7.2vw,33px)}
+ .neo-welcome-content p{font-size:10px;line-height:1.9}
+ .neo-welcome-actions a{font-size:8px;padding:10px}
+ .neo-rank-card small,.neo-rank-card span{font-size:7px}
+ .neo-rank-card strong{font-size:13px}
+ .neo-stats-row small{font-size:8.5px}
+ .neo-stats-row b{font-size:16px}
+ .neo-section-heading h2{font-size:17px}
+ .neo-section-heading p{font-size:9px}
+ .neo-section-heading>a{font-size:8px}
+ .neo-continue-card h3{font-size:17px}
+ .neo-continue-card p{font-size:9px}
+ .neo-card-copy h3{font-size:14px}
+ .neo-card-copy p{font-size:9px;line-height:1.8;min-height:50px}
+ .neo-card-copy>b{font-size:8px}
+ .neo-card-top{font-size:7px}
+ .neo-level-card b{font-size:9px}
+ .neo-level-card p{font-size:8px}
+ .neo-quick-panel h3{font-size:15px}
+ .neo-quick-panel b{font-size:10px}
+ .neo-quick-panel i{font-size:9px}
+ .neo-bottom-cta h2{font-size:16px}
+ .neo-bottom-cta p{font-size:10px}
+ .neo-bottom-cta>a{font-size:10px}
+ .neo-mobile-nav b{font-size:8px}
+ .neo-admin-form label{font-size:9px}
+ .neo-admin-form input,.neo-admin-form textarea,.neo-admin-form select{font-size:10px}
+ .neo-admin-form button{font-size:11px}
+}

@@ -123,7 +123,7 @@ async function loadData(){
  cache.accessLevel=activePlan?.access_level||0;
  if(profile)profile.active_plan_name=activePlan?.name_ar||null;
 }
-async function enterApp(){const currentUser=user||(await db.auth.getUser()).data.user;await ensureProfile(currentUser);await loadData();await introFinished;splash?.remove();render()}
+async function enterApp(){const currentUser=user||(await db.auth.getUser()).data.user;if(!currentUser)throw new Error("مفيش جلسة دخول نشطة.");user=currentUser;await ensureProfile(currentUser);await loadData();splash?.remove();render()}
 function pageHead(){const [t,d]=routeDetails();return [t,d]}
 async function render(){
  if(!user){authView();return}
@@ -227,4 +227,18 @@ async function completeLesson(id){if(!id)return;try{const result=await callFunct
 async function openExam(id){clearInterval(examTimer);const exam=cache.exams.find(x=>x.id===id);if(!exam)return;try{const token=(await db.auth.getSession()).data.session.access_token;const res=await fetch(SUPABASE_FUNCTIONS_URL+"/exam-engine",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({action:"start",examId:id})});const data=await res.json();if(!res.ok)throw new Error(data.error||"تعذر بدء الاختبار");view.innerHTML=Pages.shell(user,profile,"exams",Pages.examRunner(exam,data.questions));bindExamSubmit(exam,data.questions)}catch(e){toast(e.message)}}
 function bindExamSubmit(exam,questions){let left=exam.duration_minutes*60;const clock=$("#exam-clock");const paint=()=>{clock.textContent=String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0")};paint();examTimer=setInterval(()=>{left--;paint();if(left<=0){clearInterval(examTimer);$("#exam-form")?.requestSubmit()}},1000);$("#exam-form").onsubmit=async e=>{e.preventDefault();clearInterval(examTimer);const fd=new FormData(e.currentTarget),answers={};questions.forEach(q=>answers[q.id]=fd.get("q_"+q.id));const token=(await db.auth.getSession()).data.session.access_token;try{const res=await fetch(SUPABASE_FUNCTIONS_URL+"/exam-engine",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({action:"submit",examId:exam.id,answers})});const result=await res.json();if(!res.ok)throw new Error(result.error||"تعذر تسليم الاختبار");await ensureProfile(user);view.innerHTML=Pages.shell(user,profile,"exams",Pages.resultPage(result));bindPage("exams")}catch(err){toast(err.message)}}}
 window.addEventListener("hashchange",()=>{clearInterval(examTimer);render()});
-(async()=>{try{const {data:{session}}=await db.auth.getSession();if(session){user=session.user;await enterApp()}else{await introFinished;splash?.remove();authView("login")}}catch(error){await introFinished;splash?.remove();authView("login");toast("تعذر استعادة الجلسة. سجّل الدخول من جديد.")}})();
+(async()=>{
+ await introFinished;
+ splash?.remove();
+ view.hidden=false;
+ view.innerHTML=`<section class="auth-screen"><div class="auth-card" role="status" aria-live="polite"><h2>بنجهّز مساحتك التعليمية</h2><p class="auth-hint">جاري استعادة حسابك وتحميل بياناتك...</p><div class="splash-loader" aria-label="جاري التحميل"><svg viewBox="0 0 72 72"><circle class="loader-track" cx="36" cy="36" r="30"></circle><circle class="loader-progress" cx="36" cy="36" r="30"></circle></svg></div></div></section>`;
+ try{
+  const {data:{session},error}=await db.auth.getSession();
+  if(error)throw error;
+  if(session){user=session.user;await enterApp()}
+  else authView("login");
+ }catch(error){
+  authView("login");
+  toast("تعذر استعادة الجلسة: "+(error.message||"سجّل الدخول من جديد."));
+ }
+})();

@@ -183,7 +183,7 @@ function bindPage(route){
 }
 if(route==="admin"&&profile?.role==="admin"){
  const uploadMedia=async(file,folder)=>{
-  if(!file)return null;
+  if(!file||!file.name)return null;
   if(file.size>10*1024*1024)throw new Error("الصورة أكبر من 10 ميجابايت.");
   const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
   const path=folder+"/"+user.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
@@ -219,6 +219,10 @@ if(route==="admin"&&profile?.role==="admin"){
   const title=String(fd.get("title_ar")||"").trim();
   return {table:"exams",data:{course_id:fd.get("course_id")||null,title_ar:title,title_en:title,description_ar:String(fd.get("description_ar")||""),description_en:"",duration_minutes:Number(fd.get("duration_minutes")||30),pass_percent:Number(fd.get("pass_percent")||60),status:fd.get("status"),required_level:1}};
  },"تم حفظ الامتحان");
+ bindCreate("lab-create-form",async fd=>{
+  const title=String(fd.get("title_ar")||"").trim();
+  return {table:"labs",data:{slug:"lab-"+Date.now(),title_ar:title,title_en:title,description_ar:String(fd.get("description_ar")||""),description_en:"",lab_type:fd.get("lab_type"),config:{},status:fd.get("status"),required_level:1}};
+ },"تم حفظ المعمل التدريبي");
  bindCreate("question-create-form",async fd=>{
   const options=["a","b","c","d"].map(k=>({value:k.toUpperCase(),label:String(fd.get(k)||"")}));
   return {table:"exam_questions",data:{exam_id:fd.get("exam_id"),question_ar:String(fd.get("question_ar")||""),question_en:"",options,answer_key:fd.get("answer_key"),explanation_ar:String(fd.get("explanation_ar")||""),explanation_en:"",points:1,sort_order:0}};

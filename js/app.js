@@ -123,7 +123,7 @@ async function loadData(){
  cache.accessLevel=activePlan?.access_level||0;
  if(profile)profile.active_plan_name=activePlan?.name_ar||null;
 }
-async function enterApp(){const currentUser=user||(await db.auth.getUser()).data.user;await Promise.all([ensureProfile(currentUser),loadData(),introFinished]);splash?.remove();render()}
+async function enterApp(){const currentUser=user||(await db.auth.getUser()).data.user;await ensureProfile(currentUser);await loadData();await introFinished;splash?.remove();render()}
 function pageHead(){const [t,d]=routeDetails();return [t,d]}
 async function render(){
  if(!user){authView();return}

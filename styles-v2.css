@@ -542,3 +542,17 @@ html,body{margin:0;min-height:100%;background:#05050b}
 .neo-locked-notice{padding:16px;border:1px solid #765e35;background:#3b2d171f;border-radius:14px;color:#e4c98d;margin-bottom:18px}
 .neo-back-link{display:inline-block;margin:22px 0;color:#8ddfc8}
 @media(max-width:650px){.neo-level-grid,.neo-unit-grid{grid-template-columns:1fr}.neo-level-hero{min-height:220px}.neo-level-tile{min-height:100px}}
+
+/* Structured long-form lesson typography */
+.neo-lesson-prose{font-size:15px;line-height:2.05;color:#d8e5ed;overflow-wrap:anywhere}
+.neo-lesson-prose p{margin:0 0 16px}
+.neo-lesson-prose h2,.neo-lesson-prose h3,.neo-lesson-prose h4{color:#f1f7fb;line-height:1.55;margin:24px 0 12px}
+.neo-lesson-prose h2{font-size:21px;border-bottom:1px solid #29415c;padding-bottom:9px}
+.neo-lesson-prose h3{font-size:18px;color:#8fe2ce}
+.neo-lesson-prose ul{padding-inline-start:24px;margin:10px 0 18px}
+.neo-lesson-prose li{margin:7px 0;padding-inline-start:4px}
+.neo-code-block{direction:ltr;text-align:left;overflow:auto;background:#07111d;border:1px solid #29415c;border-radius:14px;margin:18px 0;padding:0 16px 16px;color:#b8f0d8;white-space:pre}
+.neo-code-label{position:sticky;left:0;display:block;padding:10px 0;color:#7ecbb8;font:700 10px 'Space Grotesk';letter-spacing:1.2px;border-bottom:1px solid #29415c;margin-bottom:12px}
+.neo-code-block code{font:13px/1.8 ui-monospace,SFMono-Regular,Consolas,monospace}
+.neo-inline-code{direction:ltr;unicode-bidi:isolate;display:inline-block;padding:1px 6px;border-radius:5px;background:#12283a;color:#9debd2;font:12px ui-monospace,monospace}
+@media(max-width:720px){.neo-lesson-prose{font-size:14px;line-height:2}.neo-lesson-prose h2{font-size:19px}.neo-code-block{margin-inline:-4px;padding-inline:12px}}

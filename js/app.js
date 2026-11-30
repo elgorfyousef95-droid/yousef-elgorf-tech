@@ -24,10 +24,32 @@ async function render(){if(!user){authView();return}const route=currentRoute(),[
  case"labs":body=Pages.labsPage(cache.labs);break;
  case"exams":body=Pages.examsPage(cache.exams);break;
  case"profile":body=Pages.profilePage(user,profile);break;
- case"settings":case"challenges":case"leaderboard":case"library":case"certificates":case"messages":case"notifications":body=Pages.genericPage(route);break;
+ case"settings":case"challenges":case"leaderboard":case"library":case"leaderboard":{const {data}=await db.from("profiles").select("id,display_name,xp,level").order("xp",{ascending:false}).limit(25);body=Pages.leaderboardPage(data||[]);break}
+ case"notifications":{const {data}=await db.from("notifications").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).limit(40);body=Pages.notificationsPage(data||[]);break}
+ case"certificates":{const {data}=await db.from("certificates").select("*").eq("user_id",user.id).order("issued_at",{ascending:false});body=Pages.certificatesPage(data||[]);break}
+ case"challenges":{const [{data:competitions},{data:entries}]=await Promise.all([db.from("competitions").select("*").eq("status","published").order("starts_at"),db.from("competition_entries").select("competition_id").eq("user_id",user.id)]);body=Pages.challengesPage(competitions||[],(entries||[]).map(x=>x.competition_id));break}
+ case"messages":body=await messagesBody();break;
  default:body=Pages.homePage(profile,{courses:cache.courses.length,exams:cache.exams.length})
  }}catch(e){body=`<div class="empty-state"><strong>تعذر تحميل الصفحة</strong>${esc(e.message)}</div>`}
  view.hidden=false;view.innerHTML=Pages.shell(user,profile,route,body);bindPage(route)}
+async function messagesBody(){
+ const {data:memberships}=await db.from("conversation_members").select("conversation_id").eq("user_id",user.id);
+ const ids=[...new Set((memberships||[]).map(x=>x.conversation_id))];
+ let conversations=[],activeId=new URLSearchParams(location.hash.split("?")[1]||"").get("c");
+ if(ids.length){
+  const [{data:convRows},{data:memberRows}]=await Promise.all([db.from("conversations").select("id,created_at").in("id",ids).order("created_at",{ascending:false}),db.from("conversation_members").select("conversation_id,user_id").in("conversation_id",ids)]);
+  const otherIds=[...new Set((memberRows||[]).filter(x=>x.user_id!==user.id).map(x=>x.user_id))];
+  const {data:people}=otherIds.length?await db.from("profiles").select("id,display_name,username").in("id",otherIds):{data:[]};
+  conversations=(convRows||[]).map(x=>({ ...x,otherName:(people||[]).find(p=>(memberRows||[]).some(m=>m.conversation_id===x.id&&m.user_id===p.id))?.display_name||"محادثة"}));
+ }
+ if(!activeId&&conversations.length)activeId=conversations[0].id;
+ let messages=[];
+ if(activeId&&ids.includes(activeId)){
+  const {data}=await db.from("messages").select("id,sender_id,body,created_at").eq("conversation_id",activeId).order("created_at");
+  messages=(data||[]).map(m=>({...m,mine:m.sender_id===user.id}));
+ }
+ return Pages.messagesPage(conversations,activeId,messages);
+}
 function bindPage(route){
  document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.go)));
  document.querySelectorAll("[data-course]").forEach(b=>b.addEventListener("click",()=>openCourse(b.dataset.course)));
@@ -36,8 +58,15 @@ function bindPage(route){
  document.querySelectorAll("[data-complete-lesson]").forEach(b=>b.addEventListener("click",()=>completeLesson(b.dataset.completeLesson)));
  if(route==="labs"){document.querySelectorAll("[data-lab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-lab]").forEach(x=>x.classList.remove("active"));b.classList.add("active");$("#lab-output").textContent="تم فتح: "+b.textContent+"\n\nاستخدم المحرر لتجربة HTML آمن."});$("#run-lab").onclick=()=>{const code=$("#lab-code").value;const frame=document.createElement("iframe");frame.setAttribute("sandbox","");frame.style.cssText="width:100%;height:180px;border:0;background:white";frame.srcdoc=code;$("#lab-preview").replaceChildren(frame)}}
  if(route==="profile")$("#profile-form").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const {error}=await db.from("profiles").update({display_name:f.get("display_name"),bio:f.get("bio"),updated_at:new Date().toISOString()}).eq("id",user.id);if(error)toast(error.message);else{await ensureProfile(user);toast("تم حفظ بياناتك");render()}};
+ if(route==="notifications")document.querySelectorAll("[data-read-notification]").forEach(b=>b.onclick=async()=>{const {error}=await db.from("notifications").update({read_at:new Date().toISOString()}).eq("id",b.dataset.readNotification).eq("user_id",user.id);if(error)toast(error.message);else render()});
+ if(route==="challenges")document.querySelectorAll("[data-join-competition]").forEach(b=>b.onclick=async()=>{const {error}=await db.from("competition_entries").insert({competition_id:b.dataset.joinCompetition,user_id:user.id,score:0});if(error)toast(error.message);else{toast("تم تسجيل اشتراكك في التحدي");render()}});
+ if(route==="messages"){
+  const start=$("#new-conversation");if(start)start.onsubmit=async e=>{e.preventDefault();const username=new FormData(start).get("username");try{const result=await callFunction("messaging",{action:"start",username});location.hash="/messages?c="+result.conversationId}catch(err){toast(err.message)}};
+  const send=$("#send-message");if(send)send.onsubmit=async e=>{e.preventDefault();const message=new FormData(send).get("body");try{await callFunction("messaging",{action:"send",conversationId:send.dataset.conversation,message});render()}catch(err){toast(err.message)}};
+ }
  if(route==="settings"){const s=$("#signout");if(s)s.onclick=async()=>{await db.auth.signOut();user=null;profile=null;authView()};const l=$("#toggle-language");if(l)l.onclick=()=>toast("إعداد اللغة المتعددة هيتفعّل مع اكتمال ملفات الترجمة.")}
 }
+async function callFunction(name,payload){const token=(await db.auth.getSession()).data.session.access_token;const res=await fetch(SUPABASE_FUNCTIONS_URL+"/"+name,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify(payload)});const data=await res.json();if(!res.ok)throw new Error(data.error||"تعذر تنفيذ العملية");return data}
 async function openCourse(id){const course=cache.courses.find(x=>x.id===id);const {data,error}=await db.from("lessons").select("*").eq("course_id",id).eq("status","published").order("sort_order");if(error){toast(error.message);return}view.innerHTML=Pages.shell(user,profile,"courses",Pages.courseLessons(course,data||[]));bindPage("courses")}
 async function openLesson(id){const {data,error}=await db.from("lessons").select("*").eq("id",id).single();if(error){toast(error.message);return}view.innerHTML=Pages.shell(user,profile,"courses",Pages.lessonPage(data));bindPage("courses")}
 async function completeLesson(id){if(!id)return;const {error}=await db.from("lesson_progress").upsert({user_id:user.id,lesson_id:id,completed:true,watched_seconds:0,updated_at:new Date().toISOString()},{onConflict:"user_id,lesson_id"});if(error){toast(error.message);return}toast("تم تسجيل إتمام الدرس");await ensureProfile(user);render()}

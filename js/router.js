@@ -11,7 +11,7 @@ export const pageMap = {
  messages:["الرسائل","تواصل مع مجتمع التعلم"],
  notifications:["الإشعارات","كل جديد يخص حسابك ورحلتك"],
  profile:["ملفي الشخصي","بياناتك ومستواك وإنجازاتك"],
- settings:["الإعدادات","تحكم في تجربتك وخصوصيتك"]
+ settings:["الإعدادات","تحكم في تجربتك وخصوصيتك"],\n subscriptions:["الاشتراكات","مستويات العضوية وتفعيل الأكواد"]
 };
 export function currentRoute(){return location.hash.replace(/^#\/?/,"").split(/[/?]/)[0]||"home"}
 export function navigate(page){location.hash="/"+(pageMap[page]?page:"home")}
